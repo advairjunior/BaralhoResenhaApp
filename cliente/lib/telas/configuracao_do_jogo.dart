@@ -201,7 +201,9 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             value: configuracao.modos.contains(modo),
             onChanged: podeEditar ? (ligado) => _alternarModo(context, modo, ligado) : null,
-            title: Text('${modo.emoji}  ${modo.titulo}'),
+            title: Text(configuracao.semAlcool
+                ? semAlcoolNoTexto('${modo.emoji}  ${modo.titulo}')
+                : '${modo.emoji}  ${modo.titulo}'),
             subtitle: Text(configuracao.semAlcool ? semAlcoolNoTexto(modo.explicacao) : modo.explicacao, style: const TextStyle(color: CoresBaralho.textoApagado)),
           ),
           // Com um jogo só, não tem com quem dividir a mistura.

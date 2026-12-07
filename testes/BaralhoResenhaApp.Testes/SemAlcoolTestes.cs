@@ -147,6 +147,35 @@ public sealed class SemAlcoolTestes
         Assert.Equal(semAlcool, sala.Regra!.Texto);
     }
 
+    [Theory]
+    [InlineData("Beba se você chegou atrasado(a) hoje.", "Leva ponto se você chegou atrasado(a) hoje.")]
+    [InlineData("Bebe quem trouxe a sobremesa.", "Leva ponto quem trouxe a sobremesa.")]
+    [InlineData("Bebe todo mundo que já foi padrinho de casamento.", "Leva ponto todo mundo que já foi padrinho de casamento.")]
+    [InlineData("Beba se você já esqueceu um aniversário. Conta qual foi e escapa!",
+        "Leva ponto se você já esqueceu um aniversário. Conta qual foi e escapa!")]
+    [InlineData("Quem chegou por último conta o maior mico ou bebe 2.", "Quem chegou por último conta o maior mico ou paga 2 prendas.")]
+    [InlineData("Quem chegou primeiro distribui 3 goles para quem quiser.", "Quem chegou primeiro distribui 3 prendas para quem quiser.")]
+    public void OBebaSeViraLevaPontoNaSalaSemAlcool(string texto, string semAlcool)
+    {
+        var carta = new Carta("bs-1", ModoDeJogo.BebaSe, NivelDaCarta.Leve, texto);
+        var (sala, _, _) = Mesa([carta], SemAlcool(ModoDeJogo.BebaSe));
+
+        Assert.Equal(semAlcool, sala.Rodada!.Texto);
+    }
+
+    [Fact]
+    public void NaSalaSemAlcoolOBebaSeTemCartaParaUmaNoite()
+    {
+        // Sem a troca, só as cartas terminadas em "bebe." serviam: no Leve sobrava uma.
+        var baralho = CatalogoDeCartas.Carregar();
+        var vistas = Enumerable.Range(0, 400)
+            .Select(i => baralho.Sortear(SemAlcool(ModoDeJogo.BebaSe), new HashSet<string>(), 4, false, new Random(i))!.Id)
+            .Distinct()
+            .Count();
+
+        Assert.True(vistas >= 15, $"Beba se no Leve sem álcool: {vistas} cartas");
+    }
+
     [Fact]
     public void QuemAcertaODistribuiUmaPrendaNoLugarDosGoles()
     {

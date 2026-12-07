@@ -175,13 +175,13 @@ ComoJoga comoJoga(Rodada rodada) {
 String explicacaoDosPontos(ConfiguracaoDoJogo configuracao) => switch (configuracao) {
       ConfiguracaoDoJogo(semAlcool: true, pontosPorGole: 1) =>
         '🧃 Sala sem álcool: ninguém bebe. Cada vez que a carta te pega, você paga uma prenda, '
-            'que aparece na tela. Pagou? Toque em "Paguei". '
+            'que aparece na tela. Pagou? Toque em "Paguei". O Beba se vira "Leva ponto se". '
             'No fim, quem fechou com mais pontos paga o 🤡 Mico da noite, escolhido pela turma.',
       ConfiguracaoDoJogo(semAlcool: true, :final pontosPorGole) =>
         '🧃 Sala sem álcool: ninguém bebe. Cada vez que a carta te pega, você ganha 1 ponto no cofrinho. '
             'A cada $pontosPorGole pontos, o cofrinho enche e você paga uma prenda, que aparece na tela. '
-            'Pagou? Toque em "Paguei". No fim, quem fechou com mais pontos paga o 🤡 Mico da noite, '
-            'escolhido pela turma.',
+            'Pagou? Toque em "Paguei". O Beba se vira "Leva ponto se". No fim, quem fechou com mais pontos '
+            'paga o 🤡 Mico da noite, escolhido pela turma.',
       ConfiguracaoDoJogo(pontosPorGole: 1) =>
         'Ritmo Raiz: cada ponto no cofrinho é 1 gole. Quem joga sem álcool só soma pontos.',
       ConfiguracaoDoJogo(:final pontosPorGole) => 'Cada vez que a carta te pega, você ganha 1 ponto no cofrinho. '
@@ -195,7 +195,7 @@ String _tituloDosPontos(VisaoDaSala visao) =>
 Future<void> abrirComoJoga(BuildContext context, VisaoDaSala visao, Rodada rodada) {
   final ajuda = comoJoga(rodada);
   return _folha(context, [
-    Text('Como joga: ${ajuda.titulo}', style: Theme.of(context).textTheme.titleLarge),
+    Text(paraASala(visao, 'Como joga: ${ajuda.titulo}'), style: Theme.of(context).textTheme.titleLarge),
     const SizedBox(height: EspacoBaralho.medio),
     for (final (indice, passo) in ajuda.passos.indexed) _Passo(numero: indice + 1, texto: paraASala(visao, passo)),
     const SizedBox(height: EspacoBaralho.base),
@@ -377,7 +377,7 @@ class _DicaDePrimeiraVezState extends State<DicaDePrimeiraVez> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: EspacoBaralho.medio, vertical: EspacoBaralho.pequeno),
             child: Text(
-              '💡 Primeira vez de ${ajuda.titulo}? Toque e veja como joga',
+              paraASala(widget.visao, '💡 Primeira vez de ${ajuda.titulo}? Toque e veja como joga'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: CoresBaralho.ambar, fontWeight: FontWeight.w600),
             ),

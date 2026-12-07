@@ -15,7 +15,28 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
     [GeneratedRegex(@"beb|cerveja|cachaça|\bdoses?\b|drink|bêbad|garrafa|brinde", RegexOptions.IgnoreCase)]
     private static partial Regex FalaDeBebida();
 
-    public static string SemBebida(string texto) => Bebeu().Replace(texto, "leva ponto");
+    /// <summary>O começo do Beba se: "Beba se", "Bebe quem", "Bebe todo mundo que".</summary>
+    [GeneratedRegex(@"^Beb[ae](?= se\b| quem\b| todo mundo\b)")]
+    private static partial Regex ComecoDoBebaSe();
+
+    /// <summary>A dose da carta: "ou bebe 2." vira "ou paga 2 prendas.".</summary>
+    [GeneratedRegex(@"\bbebe (\d+)\b")]
+    private static partial Regex BebeDose();
+
+    [GeneratedRegex(@"\bgoles\b")]
+    private static partial Regex Goles();
+
+    /// <summary>
+    /// A carta do jeito da sala sem álcool: o Beba se vira "Leva ponto se", a dose vira
+    /// prenda e quem vacila na regra leva ponto. O que continuar falando de bebida não sai.
+    /// </summary>
+    public static string SemBebida(string texto)
+    {
+        texto = ComecoDoBebaSe().Replace(texto, "Leva ponto");
+        texto = BebeDose().Replace(texto, "paga $1 prendas");
+        texto = Goles().Replace(texto, "prendas");
+        return Bebeu().Replace(texto, "leva ponto");
+    }
 
     private static bool ServeSemAlcool(Carta carta) => !FalaDeBebida().IsMatch(SemBebida(carta.Texto));
 

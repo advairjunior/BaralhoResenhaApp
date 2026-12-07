@@ -1,4 +1,5 @@
 import '../dominio/modelos.dart';
+import '../telas/bebida.dart';
 import '../telas/visual.dart';
 import 'falador.dart';
 
@@ -57,7 +58,8 @@ String falaDaCarta(VisaoDaSala visao) {
     _ when rodada.modo.titulo.endsWith('?') => rodada.modo.titulo,
     _ => '${rodada.modo.titulo}!',
   };
-  return _semEmoji('${personagemDa(rodada.numero).chamada} $titulo $carta');
+  final doJeitoDaSala = visao.configuracao.semAlcool ? semAlcoolNoTexto(titulo) : titulo;
+  return _semEmoji('${personagemDa(rodada.numero).chamada} $doJeitoDaSala $carta');
 }
 
 /// Lê a carta, se a voz deste celular estiver ligada.

@@ -145,5 +145,25 @@ void main() {
       expect(find.textContaining('goles'), findsNothing);
       await fecharApp(tester);
     });
+
+    testWidgets('a carta do Beba se vira "Leva ponto se" e a dose vira prenda', (tester) async {
+      final servidor = ServidorFalso()
+        ..respostas['GET /api/salas/ABCD'] = visaoJson(
+          fase: 'Carta',
+          ritmo: 'Devagar',
+          semAlcool: true,
+          rodada: {
+            ...rodadaJson(modo: 'BebaSe', texto: 'Ana conta a pior viagem que já fez com a turma ou paga 2 prendas.'),
+            'goles': 2,
+          },
+        );
+      await abrirApp(tester, servidor, rota: '/sala/ABCD', guardado: _logado);
+
+      expect(find.text('LEVA PONTO SE'), findsOneWidget);
+      expect(find.text('BEBA SE'), findsNothing);
+      expect(find.text('🎟️ DOSE DE VERDADE · PAGA 2 PRENDAS'), findsOneWidget);
+      expect(find.textContaining('BEBE'), findsNothing);
+      await fecharApp(tester);
+    });
   });
 }

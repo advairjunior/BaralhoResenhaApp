@@ -29,6 +29,9 @@ extension VisualDoRitmo on RitmoDaBebida {
 /// em gole; na sala sem álcool, viram prenda.
 String semAlcoolNoTexto(String texto) {
   const trocas = [
+    // O nome do jogo: na sala sem álcool, a carta pega e dá ponto.
+    ('Beba se', 'Leva ponto se'),
+    ('quem for pego bebe', 'quem for pego paga'),
     ('distribuem goles', 'passam uma prenda'),
     ('distribui goles', 'passa uma prenda'),
     ('distribuir os goles', 'passar a prenda'),

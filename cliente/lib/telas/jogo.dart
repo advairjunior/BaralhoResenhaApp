@@ -119,7 +119,7 @@ class Jogo extends StatelessWidget {
                   const DeForaDoCorreio()
                 else
                   // Carta nova, carta virada: a chave nova faz a virada de novo.
-                  CartaQueVira(key: ValueKey(rodada.numero), rodada: rodada),
+                  CartaQueVira(key: ValueKey(rodada.numero), rodada: rodada, semAlcool: visao.configuracao.semAlcool),
                 _BarraDaCarta(visao: visao, rodada: rodada, acoes: acoes),
                 _Reacoes(rodada: rodada, acoes: acoes),
                 DicaDePrimeiraVez(key: ValueKey('dica-${rodada.numero}'), visao: visao, rodada: rodada),

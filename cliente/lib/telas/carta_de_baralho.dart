@@ -6,6 +6,7 @@ import 'package:flutter_tilt/flutter_tilt.dart';
 
 import '../dominio/modelos.dart';
 import '../tema/tema_baralho.dart';
+import 'bebida.dart';
 import 'visual.dart';
 
 /// Proporção de carta de baralho de verdade (63 × 88 mm).
@@ -97,9 +98,10 @@ Color _corDoNivel(NivelDaCarta nivel) => switch (nivel) {
     };
 
 /// O que vai em cima do título: o jeito de jogar esta carta.
-String? _jeitoDaCarta(Rodada rodada) => switch (rodada) {
+String? _jeitoDaCarta(Rodada rodada, {bool semAlcool = false}) => switch (rodada) {
       Rodada(jokenpo: true) => '✊✋✌️ PEDRA, PAPEL E TESOURA',
       Rodada(duelo: true) => '⚔️ DUELO · A TURMA VOTA',
+      Rodada(:final goles?) when semAlcool => '🎟️ DOSE DE VERDADE · PAGA $goles PRENDAS',
       Rodada(:final goles?) => '🍺 DOSE DE VERDADE · BEBE $goles',
       Rodada(contaEssa: true) => '🎤 CONTA ESSA · QUEM JÁ FEZ CONTA',
       Rodada(modo: ModoDeJogo.imagemEAcao, :final dica?) => '🎭 ${dica.toUpperCase()}',
@@ -108,7 +110,8 @@ String? _jeitoDaCarta(Rodada rodada) => switch (rodada) {
       Rodada(modo: ModoDeJogo.maisProvavel, votacao: true) => '🗳️ VOTAÇÃO NO CELULAR',
       Rodada(modo: ModoDeJogo.maisProvavel) => '👉 TODO MUNDO APONTA NO 3',
       Rodada(modo: ModoDeJogo.tribunal) => '👍 SIM OU 👎 NÃO, EM SEGREDO',
-      Rodada(modo: ModoDeJogo.elogios) => 'NINGUÉM BEBE, TODO MUNDO SE ACHA',
+      Rodada(modo: ModoDeJogo.elogios) =>
+        semAlcool ? 'NINGUÉM PAGA PRENDA, TODO MUNDO SE ACHA' : 'NINGUÉM BEBE, TODO MUNDO SE ACHA',
       Rodada(modo: ModoDeJogo.correio) => '📮 BILHETE ANÔNIMO',
       Rodada(modo: ModoDeJogo.jurados) => '⭐ NOTA DE 1 A 5, EM SEGREDO',
       Rodada(modo: ModoDeJogo.musica) => '🎵 CADA UM CANTA NA SUA VEZ',
@@ -130,8 +133,10 @@ Gradient? _calorDo(NivelDaCarta nivel) => switch (nivel) {
     };
 
 /// A ilustração 3D do jogo (Fluent Emoji, da Microsoft): a mesma em qualquer celular.
-String _ilustracaoDa(Rodada rodada) => switch (rodada) {
+String _ilustracaoDa(Rodada rodada, {bool semAlcool = false}) => switch (rodada) {
       Rodada(jokenpo: true) => 'assets/cartas/jokenpo.png',
+      // Na sala sem álcool, o caneco do Beba se vira o ingresso da prenda.
+      Rodada(modo: ModoDeJogo.bebaSe) when semAlcool => 'assets/cartas/prenda.png',
       Rodada(duelo: true) => 'assets/cartas/duelo.png',
       _ => 'assets/cartas/${rodada.modo.name}.png',
     };
@@ -142,9 +147,12 @@ String _semEmojiNaFrente(String texto) => texto.replaceFirst(RegExp(r'^[^A-Za-z�
 /// A carta da rodada, dada com a virada do baralho: começa de costas, vira, pousa
 /// balançando (a luz passa por ela) e depois acompanha o celular inclinado.
 class CartaQueVira extends StatefulWidget {
-  const CartaQueVira({super.key, required this.rodada});
+  const CartaQueVira({super.key, required this.rodada, this.semAlcool = false});
 
   final Rodada rodada;
+
+  /// Sala sem álcool: o Beba se vira "Leva ponto se" e a dose vira prenda.
+  final bool semAlcool;
 
   @override
   State<CartaQueVira> createState() => _CartaQueViraState();
@@ -228,7 +236,7 @@ class _CartaQueViraState extends State<CartaQueVira> with TickerProviderStateMix
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            FrenteDaCarta(rodada: widget.rodada, comSombra: false),
+                            FrenteDaCarta(rodada: widget.rodada, semAlcool: widget.semAlcool, comSombra: false),
                             if (_pouso.isAnimating) _FaixaDeLuz(progresso: t),
                           ],
                         ),
@@ -270,9 +278,10 @@ class _FaixaDeLuz extends StatelessWidget {
 }
 
 class FrenteDaCarta extends StatelessWidget {
-  const FrenteDaCarta({super.key, required this.rodada, this.comSombra = true});
+  const FrenteDaCarta({super.key, required this.rodada, this.semAlcool = false, this.comSombra = true});
 
   final Rodada rodada;
+  final bool semAlcool;
 
   /// Na carta da mesa, quem desenha a sombra é a inclinação (ela acompanha o ângulo).
   final bool comSombra;
@@ -289,10 +298,12 @@ class FrenteDaCarta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = _temaDo(rodada.modo);
     final calor = _calorDo(rodada.nivel);
-    final jeito = _jeitoDaCarta(rodada);
+    final jeito = _jeitoDaCarta(rodada, semAlcool: semAlcool);
     // No duelo e no pedra, papel e tesoura, o selo é o próprio jogo: vai para a faixa.
     final especial = rodada.jokenpo || rodada.duelo;
-    final titulo = especial ? _semEmojiNaFrente(jeito!) : rodada.modo.titulo;
+    final titulo = especial
+        ? _semEmojiNaFrente(jeito!)
+        : (semAlcool ? semAlcoolNoTexto(rodada.modo.titulo) : rodada.modo.titulo);
     final selo = especial ? null : jeito;
     return Container(
       key: const Key('frente-da-carta'),
@@ -373,7 +384,7 @@ class FrenteDaCarta extends StatelessWidget {
                         top: -34,
                         left: 0,
                         right: 0,
-                        child: Center(child: _Medalhao(tema: tema, imagem: _ilustracaoDa(rodada))),
+                        child: Center(child: _Medalhao(tema: tema, imagem: _ilustracaoDa(rodada, semAlcool: semAlcool))),
                       ),
                     ],
                   ),
