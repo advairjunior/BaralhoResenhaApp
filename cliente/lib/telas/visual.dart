@@ -123,6 +123,9 @@ extension VisualDoNivel on NivelDaCarta {
         NivelDaCarta.original => '🔥',
       };
 
+  /// Na sala sem álcool, o Resenha troca o caneco pela festa.
+  String emojiNaSala({required bool semAlcool}) => semAlcool && this == NivelDaCarta.resenha ? '🎉' : emoji;
+
   String get explicacao => switch (this) {
         NivelDaCarta.leve => 'Dá para jogar até com a família.',
         NivelDaCarta.resenha => 'Engraçado e constrangedor na medida certa.',

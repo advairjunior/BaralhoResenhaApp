@@ -52,6 +52,8 @@ void main() {
       await rolarAte(tester, find.byKey(const Key('ritmo-normal')));
       expect(find.text('1 prenda a cada 7 pontos'), findsOneWidget);
       expect(find.text('1 gole a cada 7 pontos'), findsNothing);
+      expect(find.textContaining('menos Beba se'), findsNothing);
+      expect(find.textContaining('menos Leva ponto se'), findsOneWidget);
       await fecharApp(tester);
     });
 
@@ -163,6 +165,9 @@ void main() {
       expect(find.text('BEBA SE'), findsNothing);
       expect(find.text('🎟️ DOSE DE VERDADE · PAGA 2 PRENDAS'), findsOneWidget);
       expect(find.textContaining('BEBE'), findsNothing);
+      // O nível Resenha também não mostra caneco na sala sem álcool.
+      expect(find.text('🎉 RESENHA'), findsOneWidget);
+      expect(find.textContaining('🍺'), findsNothing);
       await fecharApp(tester);
     });
   });

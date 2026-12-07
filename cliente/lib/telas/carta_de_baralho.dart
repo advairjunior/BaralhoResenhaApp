@@ -390,7 +390,7 @@ class FrenteDaCarta extends StatelessWidget {
                   ),
                 ),
               ),
-              _Rodape(tema: tema, nivel: rodada.nivel),
+              _Rodape(tema: tema, nivel: rodada.nivel, semAlcool: semAlcool),
             ],
           ),
         ),
@@ -469,10 +469,11 @@ class _Faixa extends StatelessWidget {
 
 /// O rodapé: o selo do nível, cheio, na cor do calor da carta.
 class _Rodape extends StatelessWidget {
-  const _Rodape({required this.tema, required this.nivel});
+  const _Rodape({required this.tema, required this.nivel, required this.semAlcool});
 
   final _TemaDaCarta tema;
   final NivelDaCarta nivel;
+  final bool semAlcool;
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +484,7 @@ class _Rodape extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
           decoration: BoxDecoration(color: _corDoNivel(nivel), borderRadius: BorderRadius.circular(999)),
           child: Text(
-            '${nivel.emoji} ${nivel.titulo.toUpperCase()}',
+            '${nivel.emojiNaSala(semAlcool: semAlcool)} ${nivel.titulo.toUpperCase()}',
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: Colors.white),
           ),
         ),

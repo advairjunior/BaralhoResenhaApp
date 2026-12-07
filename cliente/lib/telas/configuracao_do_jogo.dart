@@ -64,6 +64,7 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String paraOJeitoDaSala(String texto) => configuracao.semAlcool ? semAlcoolNoTexto(texto) : texto;
     final texto = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,6 +92,7 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
           children: [
             for (final nivel in NivelDaCarta.values)
               _CartaoDeNivel(
+                semAlcool: configuracao.semAlcool,
                 nivel: nivel,
                 escolhido: configuracao.nivel == nivel,
                 aoTocar: podeEditar ? () => _escolherNivel(context, nivel) : null,
@@ -107,7 +109,7 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
             configuracao.nivel == NivelDaCarta.leve
                 ? 'Escolha um nível acima do Leve para a noite ter para onde esquentar.'
                 : 'Começa no Leve e sobe um nível a cada $cartasPorNivel cartas, '
-                      'até ${configuracao.nivel.emoji} ${configuracao.nivel.titulo}.',
+                      'até ${configuracao.nivel.emojiNaSala(semAlcool: configuracao.semAlcool)} ${configuracao.nivel.titulo}.',
             style: const TextStyle(color: CoresBaralho.textoApagado),
           ),
         ),
@@ -179,9 +181,11 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
         const SizedBox(height: EspacoBaralho.base),
         Text('Jogos na mistura', style: texto.titleMedium),
         Text(
-          'Ligue um jogo para jogar só ele, ou vários para embaralhar as cartas, '
-          'sem repetir o mesmo jogo muitas vezes seguidas. Em cada jogo, Pouco sai a metade '
-          'e Muito sai o dobro: mais Tribunal, menos Beba se.',
+          paraOJeitoDaSala(
+            'Ligue um jogo para jogar só ele, ou vários para embaralhar as cartas, '
+            'sem repetir o mesmo jogo muitas vezes seguidas. Em cada jogo, Pouco sai a metade '
+            'e Muito sai o dobro: mais Tribunal, menos Beba se.',
+          ),
           style: texto.bodyMedium?.copyWith(color: CoresBaralho.textoApagado),
         ),
         const SizedBox(height: EspacoBaralho.pequeno),
@@ -395,9 +399,10 @@ class _CartaoDeRitmo extends StatelessWidget {
 }
 
 class _CartaoDeNivel extends StatelessWidget {
-  const _CartaoDeNivel({required this.nivel, required this.escolhido, required this.aoTocar});
+  const _CartaoDeNivel({required this.nivel, required this.escolhido, required this.aoTocar, this.semAlcool = false});
 
   final NivelDaCarta nivel;
+  final bool semAlcool;
   final bool escolhido;
   final VoidCallback? aoTocar;
 
@@ -418,7 +423,7 @@ class _CartaoDeNivel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${nivel.emoji} ${nivel.titulo}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+              Text('${nivel.emojiNaSala(semAlcool: semAlcool)} ${nivel.titulo}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
               const SizedBox(height: EspacoBaralho.mini),
               Expanded(
                 child: Text(
