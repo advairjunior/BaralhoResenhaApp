@@ -266,6 +266,26 @@ await rolar(p, 420);
 await foto(p, 'truco-pedido');
 await p.close();
 
+// Traíra: o papel aberto no celular do traíra (com as palavras) e uma reunião no meio da votação.
+s = await novaSala();
+v = await comecar(s, { nivel: 'Leve', modos: ['EuNunca'], passarSozinho: false, traira: true });
+const papeis = await Promise.all(Object.keys(s.turma).map(async (n) => [n, (await api('GET', s.sala, s.turma[n])).traira]));
+const traira = papeis.find(([, t]) => t.souTraira)[0];
+const inocentes = papeis.filter(([, t]) => !t.souTraira).map(([n]) => n);
+for (const n of inocentes) await api('POST', `${s.sala}/traira/missao`, s.turma[n]);
+p = await abrir(s, traira);
+// A faixa fechada não diz quem é o quê: toca para abrir.
+await p.mouse.click(195, 110);
+await espera(1200);
+await foto(p, 'traira');
+await p.close();
+await api('POST', `${s.sala}/traira/reuniao`, s.turma[inocentes[0]]);
+await api('POST', `${s.sala}/traira/voto`, s.turma[inocentes[0]], { jogadorId: s.ids[traira] });
+await api('POST', `${s.sala}/traira/voto`, s.turma[traira], { jogadorId: s.ids[inocentes[0]] });
+p = await abrir(s, inocentes[1]);
+await foto(p, 'traira-reuniao');
+await p.close();
+
 // Fodinha: a mão de 1 carta (na testa) e uma mão de 2 cartas, na vez de alguém jogar.
 s = await novaSala();
 v = await comecar(s, { nivel: 'Resenha', modos: ['Fodinha'], passarSozinho: false });

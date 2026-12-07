@@ -186,6 +186,39 @@ public sealed class SalasApiTestes(WebApplicationFactory<Program> fabrica)
     }
 
     [Fact]
+    public async Task NoTrairaSoOTrairaVeAsPalavrasEAReuniaoVotaPeloCelular()
+    {
+        var ana = await CriarSala("Ana");
+        var turma = new[] { ana, await Entrar(ana.Codigo, "Bia"), await Entrar(ana.Codigo, "Caio"), await Entrar(ana.Codigo, "Dani") };
+        var sala = $"/api/salas/{ana.Codigo}";
+        await Enviar(HttpMethod.Put, $"{sala}/configuracao", ana.Token,
+            new { nivel = "Leve", modos = new[] { "EuNunca" }, zonaSegura = true, passarSozinho = false, traira = true });
+        await Enviar(HttpMethod.Post, $"{sala}/comecar", ana.Token);
+        var visoes = turma.Select(j => (Jogador: j, Traira: Visao(ana.Codigo, j.Token).Result.GetProperty("traira"))).ToList();
+        var traira = visoes.Single(v => v.Traira.GetProperty("souTraira").GetBoolean());
+        Assert.Equal(3, traira.Traira.GetProperty("alvos").GetArrayLength());
+        var inocentes = visoes.Where(v => v.Jogador != traira.Jogador).ToList();
+        Assert.All(inocentes, v => Assert.Equal(0, v.Traira.GetProperty("alvos").GetArrayLength()));
+        var inocente = inocentes[0].Jogador;
+
+        // Ainda não deu o tempo: ninguém morre nos primeiros minutos.
+        var alvo = traira.Traira.GetProperty("alvos")[0].GetProperty("jogadorId").GetString();
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await Enviar(HttpMethod.Post, $"{sala}/traira/pegar", traira.Jogador.Token, new { jogadorId = alvo })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/traira/missao", inocente.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/traira/reuniao", inocente.Token)).StatusCode);
+        Assert.Equal("Reuniao", (await Visao(ana.Codigo, ana.Token)).GetProperty("traira").GetProperty("fase").GetString());
+        foreach (var jogador in turma.Skip(1))
+            await Enviar(HttpMethod.Post, $"{sala}/traira/voto", jogador.Token, new { jogadorId = (string?)null });
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/traira/encerrar-reuniao", ana.Token)).StatusCode);
+
+        var depois = (await Visao(ana.Codigo, ana.Token)).GetProperty("traira");
+        Assert.Equal("Jogando", depois.GetProperty("fase").GetString());
+        Assert.Equal(1, depois.GetProperty("progresso").GetInt32());
+        Assert.Contains("Ninguém saiu", depois.GetProperty("avisos").EnumerateArray().Last().GetProperty("texto").GetString());
+    }
+
+    [Fact]
     public async Task NoStopORascunhoFicaGuardadoEOGritoAbreOTempoSemMostrarAsRespostasDosOutros()
     {
         var ana = await CriarSala("Ana");

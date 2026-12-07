@@ -79,6 +79,7 @@ class ConfiguracaoDoJogo {
     this.muito = const {},
     this.pouco = const {},
     this.semAlcool = false,
+    this.traira = false,
   });
 
   /// Maior cofrinho que dá para escolher (igual ao servidor).
@@ -96,6 +97,7 @@ class ConfiguracaoDoJogo {
         muito: _modos(json['muito']),
         pouco: _modos(json['pouco']),
         semAlcool: json['semAlcool'] as bool? ?? false,
+        traira: json['traira'] as bool? ?? false,
       );
 
   static Set<ModoDeJogo> _modos(Object? lista) =>
@@ -128,6 +130,9 @@ class ConfiguracaoDoJogo {
   /// A sala toda sem álcool: o cofrinho cheio vira prenda e carta de bebida não sai.
   final bool semAlcool;
 
+  /// 🐍 Traíra: dedução social que roda a noite inteira, por baixo das cartas.
+  final bool traira;
+
   PesoDoJogo pesoDo(ModoDeJogo modo) => muito.contains(modo)
       ? PesoDoJogo.muito
       : pouco.contains(modo)
@@ -159,6 +164,7 @@ class ConfiguracaoDoJogo {
     Set<ModoDeJogo>? muito,
     Set<ModoDeJogo>? pouco,
     bool? semAlcool,
+    bool? traira,
   }) =>
       ConfiguracaoDoJogo(
         nivel: nivel ?? this.nivel,
@@ -173,6 +179,7 @@ class ConfiguracaoDoJogo {
         muito: muito ?? this.muito,
         pouco: pouco ?? this.pouco,
         semAlcool: semAlcool ?? this.semAlcool,
+        traira: traira ?? this.traira,
       );
 
   Map<String, dynamic> paraJson() => {
@@ -187,6 +194,7 @@ class ConfiguracaoDoJogo {
         if (muito.isNotEmpty) 'muito': [for (final modo in ModoDeJogo.values) if (muito.contains(modo)) paraServidor(modo)],
         if (pouco.isNotEmpty) 'pouco': [for (final modo in ModoDeJogo.values) if (pouco.contains(modo)) paraServidor(modo)],
         if (semAlcool) 'semAlcool': true,
+        if (traira) 'traira': true,
       };
 }
 
@@ -1176,6 +1184,164 @@ class MicoDaNoite {
   final List<int> votos;
 }
 
+enum FaseDoTraira { jogando, reuniao, fim }
+
+enum LadoDoTraira { inocentes, trairas }
+
+/// Um inocente e a palavra-gatilho dele (só o traíra vê, até o fim).
+class AlvoDoTraira {
+  const AlvoDoTraira({required this.jogadorId, required this.palavra});
+
+  factory AlvoDoTraira.deJson(Map<String, dynamic> json) =>
+      AlvoDoTraira(jogadorId: json['jogadorId'] as String, palavra: json['palavra'] as String);
+
+  final String jogadorId;
+  final String palavra;
+}
+
+/// Quem saiu da partida: morreu (com a palavra que falou) ou foi expulso (e se era traíra).
+class SaidaDoTraira {
+  const SaidaDoTraira({required this.jogadorId, required this.morreu, this.palavra, this.eraTraira = false});
+
+  factory SaidaDoTraira.deJson(Map<String, dynamic> json) => SaidaDoTraira(
+        jogadorId: json['jogadorId'] as String,
+        morreu: json['tipo'] == 'Morreu',
+        palavra: json['palavra'] as String?,
+        eraTraira: json['eraTraira'] as bool? ?? false,
+      );
+
+  final String jogadorId;
+  final bool morreu;
+  final String? palavra;
+  final bool eraTraira;
+}
+
+class ResultadoDaReuniao {
+  const ResultadoDaReuniao({this.expulso, required this.eraTraira, required this.votos});
+
+  factory ResultadoDaReuniao.deJson(Map<String, dynamic> json) => ResultadoDaReuniao(
+        expulso: json['expulso'] as String?,
+        eraTraira: json['eraTraira'] as bool? ?? false,
+        votos: {
+          for (final MapEntry(:key, :value) in ((json['votos'] as Map?) ?? const {}).entries)
+            key as String: value as String?,
+        },
+      );
+
+  final String? expulso;
+  final bool eraTraira;
+
+  /// O voto de cada um (nulo é pular).
+  final Map<String, String?> votos;
+}
+
+class AvisoDoTraira {
+  const AvisoDoTraira({required this.numero, required this.texto, this.morreu});
+
+  factory AvisoDoTraira.deJson(Map<String, dynamic> json) => AvisoDoTraira(
+        numero: json['numero'] as int,
+        texto: json['texto'] as String,
+        morreu: json['morreu'] as String?,
+      );
+
+  final int numero;
+  final String texto;
+
+  /// Quem morreu neste aviso: o celular dela vibra.
+  final String? morreu;
+}
+
+/// 🐍 O Traíra como este celular vê: as palavras só chegam ao traíra.
+class Traira {
+  const Traira({
+    required this.fase,
+    required this.participo,
+    required this.souTraira,
+    required this.vivo,
+    required this.jogadores,
+    required this.vivos,
+    this.alvos = const [],
+    this.podePegarEm = 0,
+    this.minhaMissao,
+    required this.progresso,
+    required this.meta,
+    this.fora = const [],
+    this.reuniaoChamadaPor,
+    this.votaram = const [],
+    this.possoChamarReuniao = false,
+    this.ultimaReuniao,
+    this.vencedor,
+    this.trairas = const [],
+    this.palavras = const [],
+    this.avisos = const [],
+  });
+
+  factory Traira.deJson(Map<String, dynamic> json) => Traira(
+        fase: _enum(FaseDoTraira.values, json['fase']),
+        participo: json['participo'] as bool,
+        souTraira: json['souTraira'] as bool,
+        vivo: json['vivo'] as bool,
+        jogadores: List<String>.from(json['jogadores'] as List),
+        vivos: List<String>.from(json['vivos'] as List),
+        alvos: [for (final a in (json['alvos'] as List?) ?? const []) AlvoDoTraira.deJson(a as Map<String, dynamic>)],
+        podePegarEm: json['podePegarEm'] as int? ?? 0,
+        minhaMissao: json['minhaMissao'] as String?,
+        progresso: json['progresso'] as int,
+        meta: json['meta'] as int,
+        fora: [for (final s in (json['fora'] as List?) ?? const []) SaidaDoTraira.deJson(s as Map<String, dynamic>)],
+        reuniaoChamadaPor: json['reuniaoChamadaPor'] as String?,
+        votaram: List<String>.from((json['votaram'] as List?) ?? const []),
+        possoChamarReuniao: json['possoChamarReuniao'] as bool? ?? false,
+        ultimaReuniao: json['ultimaReuniao'] == null
+            ? null
+            : ResultadoDaReuniao.deJson(json['ultimaReuniao'] as Map<String, dynamic>),
+        vencedor: json['vencedor'] == null ? null : _enum(LadoDoTraira.values, json['vencedor']),
+        trairas: List<String>.from((json['trairas'] as List?) ?? const []),
+        palavras: [for (final a in (json['palavras'] as List?) ?? const []) AlvoDoTraira.deJson(a as Map<String, dynamic>)],
+        avisos: [for (final a in (json['avisos'] as List?) ?? const []) AvisoDoTraira.deJson(a as Map<String, dynamic>)],
+      );
+
+  final FaseDoTraira fase;
+
+  /// Falso para quem entrou depois: joga a próxima partida.
+  final bool participo;
+  final bool souTraira;
+  final bool vivo;
+  final List<String> jogadores;
+  final List<String> vivos;
+
+  /// Só para o traíra vivo: os inocentes vivos e a palavra de cada um.
+  final List<AlvoDoTraira> alvos;
+
+  /// Só para o traíra: segundos até poder pegar alguém de novo.
+  final int podePegarEm;
+  final String? minhaMissao;
+
+  /// A barra da turma: só atualiza nas reuniões.
+  final int progresso;
+  final int meta;
+  final List<SaidaDoTraira> fora;
+  final String? reuniaoChamadaPor;
+  final List<String> votaram;
+  final bool possoChamarReuniao;
+  final ResultadoDaReuniao? ultimaReuniao;
+  final LadoDoTraira? vencedor;
+
+  /// Para o traíra, ele e o parceiro; para todo mundo, só no fim.
+  final List<String> trairas;
+
+  /// A palavra de cada inocente: só no fim.
+  final List<AlvoDoTraira> palavras;
+  final List<AvisoDoTraira> avisos;
+
+  SaidaDoTraira? saidaDe(String id) {
+    for (final saida in fora) {
+      if (saida.jogadorId == id) return saida;
+    }
+    return null;
+  }
+}
+
 class VisaoDaSala {
   const VisaoDaSala({
     required this.codigo,
@@ -1193,6 +1359,7 @@ class VisaoDaSala {
     this.cartaTiradaPor,
     this.minhaMao = const [],
     this.mico,
+    this.traira,
   });
 
   factory VisaoDaSala.deJson(Map<String, dynamic> json, {String enderecoBase = ''}) => VisaoDaSala(
@@ -1220,6 +1387,7 @@ class VisaoDaSala {
         cartaTiradaPor: json['cartaTiradaPor'] as String?,
         minhaMao: [for (final carta in (json['minhaMao'] as List?) ?? const []) _enum(CartaNaManga.values, carta)],
         mico: json['mico'] == null ? null : MicoDaNoite.deJson(json['mico'] as Map<String, dynamic>),
+        traira: json['traira'] == null ? null : Traira.deJson(json['traira'] as Map<String, dynamic>),
       );
 
   final String codigo;
@@ -1243,6 +1411,9 @@ class VisaoDaSala {
 
   /// Minhas cartas na manga (as dos outros são segredo).
   final List<CartaNaManga> minhaMao;
+
+  /// 🐍 A partida do Traíra, se estiver ligado e rolando.
+  final Traira? traira;
 
   Jogador? jogador(String id) {
     for (final jogador in jogadores) {

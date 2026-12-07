@@ -462,6 +462,7 @@ public sealed partial class Sala
         Rodada?.Respostas.Remove(jogador.Id);
         TirarDaFodinha(jogador);
         TirarDoTruco(jogador);
+        TirarDoTraira(jogador);
         if (jogador.Anfitriao && _jogadores.Count > 0)
             _jogadores[0].Anfitriao = true;
         RevelarSeTodosResponderam();
@@ -519,6 +520,7 @@ public sealed partial class Sala
                 Muito = configuracao.Muito?.Distinct().ToList() ?? [],
                 Pouco = configuracao.Pouco?.Distinct().ToList() ?? []
             };
+            DesligarTraira();
             Tocar();
         }
     }
@@ -539,6 +541,7 @@ public sealed partial class Sala
             ComecouEm = _relogio.GetUtcNow();
             foreach (var jogador in _jogadores) DarCarta(jogador);
             Distribuir();
+            ComecarTrairaComANoite();
             Tocar();
         }
     }

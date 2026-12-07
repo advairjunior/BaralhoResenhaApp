@@ -39,6 +39,9 @@ abstract final class CoresBaralho {
   static const fodinha = Color(0xFF4ADE80);
   static const stop = Color(0xFFFB923C);
   static const truco = Color(0xFFE879F9);
+
+  /// 🐍 Traíra: o vermelho do perigo (a reunião acende a faixa).
+  static const traira = Color(0xFFEF4444);
 }
 
 abstract final class EspacoBaralho {

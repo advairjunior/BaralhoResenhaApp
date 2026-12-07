@@ -29,6 +29,7 @@ import 'momentos.dart';
 import 'passar_sozinho.dart';
 import 'regra_em_jogo.dart';
 import 'sala.dart';
+import 'traira.dart';
 import 'suspense_da_votacao.dart';
 import 'visual.dart';
 
@@ -112,6 +113,10 @@ class Jogo extends StatelessWidget {
                   EspacoBaralho.base, EspacoBaralho.pequeno, EspacoBaralho.base, EspacoBaralho.grande),
               children: [
                 _PlacarAoVivo(visao: visao, acoes: acoes),
+                if (visao.traira != null)
+                  FaixaDoTraira(visao: visao, acoes: acoes)
+                else if (visao.configuracao.traira && visao.souAnfitriao)
+                  ComecarOTraira(acoes: acoes),
                 if (visao.regra != null && rodada.modo != ModoDeJogo.regraRelampago)
                   RegraEmJogo(visao: visao, acoes: acoes),
                 if (visao.esquenta case Esquenta(subiuAgora: true, :final agora))

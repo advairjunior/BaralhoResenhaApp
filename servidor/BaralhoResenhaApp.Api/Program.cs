@@ -242,6 +242,35 @@ app.MapPost("/api/salas/{codigo}/stop/fechar", (
     SalasEmMemoria salas, NotificadorTempoReal notificador) =>
     Agir(codigo, http, salas, notificador, (sala, token) => sala.FecharStop(token, requisicao.Rodada)));
 
+// 🐍 Traíra: roda a noite inteira, por baixo das cartas. Só o traíra pega alguém; a
+// sala confere de quem é cada ação pelo token.
+app.MapPost("/api/salas/{codigo}/traira/comecar", (
+    string codigo, HttpRequest http, SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.ComecarTraira(token)));
+
+app.MapPost("/api/salas/{codigo}/traira/pegar", (
+    string codigo, JogadorDoTraira requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) =>
+        sala.PegarNoTraira(token, requisicao.JogadorId ?? throw new AcaoNaoPermitidaException("Escolha um inocente vivo."))));
+
+app.MapPost("/api/salas/{codigo}/traira/missao", (
+    string codigo, HttpRequest http, SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.CumprirMissaoDoTraira(token)));
+
+app.MapPost("/api/salas/{codigo}/traira/reuniao", (
+    string codigo, HttpRequest http, SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.ChamarReuniaoDoTraira(token)));
+
+app.MapPost("/api/salas/{codigo}/traira/voto", (
+    string codigo, JogadorDoTraira requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.VotarNoTraira(token, requisicao.JogadorId)));
+
+app.MapPost("/api/salas/{codigo}/traira/encerrar-reuniao", (
+    string codigo, HttpRequest http, SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.EncerrarReuniaoDoTraira(token)));
+
 // Batata quente: quem está com a batata falou e passa para o próximo.
 app.MapPost("/api/salas/{codigo}/batata", (
     string codigo, AcaoNaRodada requisicao, HttpRequest http,
@@ -456,6 +485,9 @@ public sealed record CartaDaFodinha(int Rodada, int Carta);
 public sealed record RespostasDoStop(int Rodada, string[]? Respostas, bool Stop);
 
 public sealed record NaoValeNoStop(int Rodada, Guid JogadorId, int Categoria);
+
+/// <param name="JogadorId">Quem o traíra pegou, ou o voto da reunião (nulo é pular).</param>
+public sealed record JogadorDoTraira(Guid? JogadorId);
 
 public sealed record RespostaDoTruco(int Rodada, RespostaAoTruco Resposta);
 

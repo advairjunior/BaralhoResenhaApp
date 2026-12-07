@@ -81,6 +81,20 @@ onze: o time com 11 decide (vale 3) ou corre (o outro leva 1), sem truco, e em d
 parceiro; 11 a 11 é mão de ferro, no escuro. Partida a 12. Quem perde a mão bebe 1 gole (2 se valia
 3 ou mais), direto em Pontos/Goles; na sala sem álcool, só ponto por mão e 1 prenda para quem perde a
 partida. Quem sai da sala no meio encerra a partida (vence o outro time).
+Traíra (2026-12-07; regras em `Dominio/Traira.cs`, a sala em `Sala.Traira.cs`, tela em
+`telas/traira.dart`): não é carta, é uma camada da noite ligada por `ConfiguracaoDoJogo.Traira`.
+Começa com a noite se houver 4+ online (senão quem criou a sala começa depois; também sorteia outra
+partida no fim). 1 traíra até 7 pessoas, 2 a partir de 8. Cada inocente tem uma palavra-gatilho
+(`PartidaDoTraira.Gatilhos`) que só o traíra vê; o traíra marca "Falou!" e a pessoa morre (2 min de
+carência no começo, 4 min entre mortes). Missões presenciais na confiança (4 por inocente enchem a
+barra; a do traíra é disfarce e não conta); a barra que a turma vê só atualiza nas reuniões, para não
+entregar o traíra. Uma reunião por pessoa por partida; voto no celular, sai quem tem mais votos
+sozinho e mais que os "pular"; quem criou a sala encerra a votação. Inocentes vencem expulsando os
+traíras ou enchendo a barra; traíra vence com traíras ≥ inocentes vivos. Bebida fora da carta
+(`Beber`): morreu 1; inocente expulso 2 e quem votou nele 1; traíra expulso 3; no fim, o lado que
+perdeu bebe 1 (menos quem foi expulso). Sala sem álcool: morto/expulso paga 1 prenda (Goles+1) e o
+resto só ponto. Avisos numerados (`AvisosDoTraira`) viram SnackBar; a morte vibra e abre "💀 Você
+morreu". Desligar na configuração apaga a partida; quem entra depois fica de fora até a próxima.
 
 ## Regras de produto já decididas
 

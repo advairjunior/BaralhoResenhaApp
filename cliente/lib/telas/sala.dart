@@ -17,6 +17,7 @@ import 'fim_da_noite.dart';
 import 'inicio.dart';
 import 'jogo.dart';
 import 'lobby.dart';
+import 'traira.dart' show avisarQueMorri;
 import 'visual.dart';
 
 /// Ações que as telas da sala disparam; cada uma devolve a sala atualizada.
@@ -38,6 +39,12 @@ abstract interface class AcoesDaSala {
   Future<void> responderAoTruco(String resposta);
   Future<void> decidirMaoDeOnze({required bool jogar});
   Future<void> proximaMaoDoTruco();
+  Future<void> comecarTraira();
+  Future<void> pegarNoTraira(String jogadorId);
+  Future<void> cumprirMissaoDoTraira();
+  Future<void> chamarReuniaoDoTraira();
+  Future<void> votarNoTraira(String? jogadorId);
+  Future<void> encerrarReuniaoDoTraira();
   Future<void> conferirStop();
   Future<void> naoValeNoStop(String jogadorId, int categoria);
   Future<void> fecharStop();
@@ -194,6 +201,7 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
     if (carta != null && carta != _visao?.rodada?.cartaId) widget.sessoes.marcarVista(carta);
     if (visao.fase == FaseDaSala.lobby && !_vistasEnviadas) _enviarVistas();
     _avisarDoComando(_visao, visao);
+    _avisarDoTraira(_visao, visao);
     _tocarOQueMudou(_visao?.rodada, visao.rodada);
     _lerCartaNova(_visao, visao);
     if (mounted) setState(() => _visao = visao);
@@ -228,6 +236,23 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
           ? 'Agora você está no comando 👑 Você puxa as cartas.'
           : 'O comando passou para ${agora.anfitriao?.nome ?? 'outra pessoa'} 👑',
     );
+  }
+
+  /// 🐍 Aviso novo do Traíra aparece embaixo; se quem morreu fui eu, o celular vibra e avisa.
+  /// Quem abre o app no meio da noite não vê os avisos velhos de novo.
+  void _avisarDoTraira(VisaoDaSala? antes, VisaoDaSala agora) {
+    final avisos = agora.traira?.avisos ?? const <AvisoDoTraira>[];
+    if (antes == null || !mounted || avisos.isEmpty) return;
+    final visto = antes.traira?.avisos.lastOrNull?.numero ?? 0;
+    final novos = avisos.where((a) => a.numero > visto).toList();
+    if (novos.isEmpty) return;
+    final minhaMorte = novos.where((a) => a.morreu == agora.euId).firstOrNull;
+    if (minhaMorte != null) {
+      som.tocar(som.Som.vacilo);
+      avisarQueMorri(context, minhaMorte.texto);
+    } else {
+      avisar(context, novos.last.texto);
+    }
   }
 
   /// Uma vez por sala: se alguém da turma já viu a carta, ela vai para o fim do monte.
@@ -300,6 +325,24 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
 
   @override
   Future<void> proximaMaoDoTruco() => _agir((token) => widget.api.proximaMaoDoTruco(_codigo, token, _rodada));
+
+  @override
+  Future<void> comecarTraira() => _agir((token) => widget.api.comecarTraira(_codigo, token));
+
+  @override
+  Future<void> pegarNoTraira(String jogadorId) => _agir((token) => widget.api.pegarNoTraira(_codigo, token, jogadorId));
+
+  @override
+  Future<void> cumprirMissaoDoTraira() => _agir((token) => widget.api.cumprirMissaoDoTraira(_codigo, token));
+
+  @override
+  Future<void> chamarReuniaoDoTraira() => _agir((token) => widget.api.chamarReuniaoDoTraira(_codigo, token));
+
+  @override
+  Future<void> votarNoTraira(String? jogadorId) => _agir((token) => widget.api.votarNoTraira(_codigo, token, jogadorId));
+
+  @override
+  Future<void> encerrarReuniaoDoTraira() => _agir((token) => widget.api.encerrarReuniaoDoTraira(_codigo, token));
 
   @override
   Future<void> conferirStop() => _agir((token) => widget.api.conferirStop(_codigo, token, _rodada));

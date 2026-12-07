@@ -248,7 +248,8 @@ public sealed record VisaoDaSala(
     EsquentaVisivel? Esquenta,
     string? CartaTiradaPor,
     IReadOnlyList<CartaNaManga> MinhaMao,
-    MicoVisivel? Mico)
+    MicoVisivel? Mico,
+    TrairaVisivel? Traira)
 {
     internal static VisaoDaSala Montar(Sala sala, Jogador eu, IReadOnlyList<Jogador> jogadores)
     {
@@ -348,7 +349,8 @@ public sealed record VisaoDaSala(
             Esquentando(sala),
             sala.CartaTiradaPor,
             eu.Mao.ToList(),
-            sala.MicoPara(eu));
+            sala.MicoPara(eu),
+            TrairaVisivel.Montar(sala, eu, sala.Agora));
     }
 
     private static EsquentaVisivel? Esquentando(Sala sala)

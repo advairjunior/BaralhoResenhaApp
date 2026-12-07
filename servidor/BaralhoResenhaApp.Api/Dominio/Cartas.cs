@@ -238,7 +238,8 @@ public sealed record ConfiguracaoDoJogo(
     int? Cofrinho = null,
     IReadOnlyList<ModoDeJogo>? Muito = null,
     IReadOnlyList<ModoDeJogo>? Pouco = null,
-    bool SemAlcool = false)
+    bool SemAlcool = false,
+    bool Traira = false)
 {
     public const int CartasPorNivel = 8;
 

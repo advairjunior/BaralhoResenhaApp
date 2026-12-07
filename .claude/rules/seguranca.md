@@ -31,6 +31,9 @@
 - Truco: a mão de cada um só vai para o próprio celular; na mão de onze, o parceiro do time com 11
   vê a do outro; na mão de ferro, ninguém recebe a própria. Stop: as respostas dos outros só
   aparecem depois do tempo.
+- Traíra: as palavras-gatilho só vão para o traíra vivo (e para todos no fim); quem é traíra só
+  vai para ele e o parceiro até o fim; na reunião, só quem já votou, nunca em quem, até acabar.
+  A faixa fechada não mostra o papel de ninguém.
 
 ## Operações Git
 

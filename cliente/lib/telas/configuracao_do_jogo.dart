@@ -188,6 +188,19 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
             style: TextStyle(color: CoresBaralho.textoApagado),
           ),
         ),
+        SwitchListTile(
+          key: const Key('ligar-traira'),
+          contentPadding: EdgeInsets.zero,
+          value: configuracao.traira,
+          onChanged: podeEditar ? (ligado) => aoMudar(configuracao.copiar(traira: ligado)) : null,
+          title: const Text('🐍  Traíra (a noite inteira)'),
+          subtitle: const Text(
+            'Por baixo das cartas, tem um traíra entre vocês. Ele sabe a palavra secreta de cada um: '
+            'se fizer você falar a sua, você morre. A turma cumpre missões e vota para expulsar. '
+            'De 4 pessoas para cima.',
+            style: TextStyle(color: CoresBaralho.textoApagado),
+          ),
+        ),
         const SizedBox(height: EspacoBaralho.base),
         Text('🎯 Um jogo só', style: texto.titleMedium),
         Text(

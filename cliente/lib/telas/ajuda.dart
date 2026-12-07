@@ -225,6 +225,16 @@ String explicacaoDosPontos(ConfiguracaoDoJogo configuracao) => switch (configura
           'Quem joga sem álcool só soma pontos.',
     };
 
+/// 🐍 O Traíra roda por baixo de todas as cartas: aparece nas duas folhas de ajuda.
+String explicacaoDoTraira(ConfiguracaoDoJogo configuracao) =>
+    'Por baixo das cartas, tem um traíra entre vocês (dois, de 8 pessoas para cima). Ele sabe a palavra '
+    'secreta de cada um: se fizer você falar a sua numa conversa, marca no celular e você morre. '
+    'Ninguém sabe a própria palavra. Toque na faixa 🐍 para ver seu papel e sua missão; cumprir missões '
+    'enche a barra da turma (ela só atualiza nas reuniões). Desconfiou? Chame uma reunião (uma por '
+    'partida): todo mundo vota no celular e quem tiver mais votos sai. Inocentes vencem expulsando o '
+    'traíra ou enchendo a barra; o traíra vence quando sobram tantos traíras quanto inocentes. '
+    '${configuracao.semAlcool ? 'Quem morre ou é expulso paga uma prenda.' : 'Quem morre bebe 1; inocente expulso bebe 2 e quem votou nele, 1; traíra descoberto bebe uma dose (3); no fim, quem perdeu bebe 1.'}';
+
 String _tituloDosPontos(VisaoDaSala visao) =>
     visao.configuracao.semAlcool ? '🎟️ Pontos e prendas' : '🍺 Pontos e goles';
 
@@ -241,6 +251,7 @@ Future<void> abrirComoJoga(BuildContext context, VisaoDaSala visao, Rodada rodad
         titulo: '🃏 Cartas na manga',
         texto: 'Toque numa carta da sua mão para ver o que ela faz e quando dá para usar.',
       ),
+    if (visao.configuracao.traira) _Secao(titulo: '🐍 Traíra', texto: explicacaoDoTraira(visao.configuracao)),
     _Secao(
       titulo: '👑 Quem passa as cartas',
       texto: 'Só ${visao.anfitriao?.nome ?? 'quem criou a sala'} puxa a próxima carta, pula e revela antes da hora.',
@@ -286,6 +297,7 @@ Future<void> abrirComoFunciona(BuildContext context, VisaoDaSala visao) {
         texto: 'Cada um começa com uma carta especial, estilo Uno, e ganha mais vencendo. '
             'Toque nelas para ver o que fazem.',
       ),
+    if (visao.configuracao.traira) _Secao(titulo: '🐍 Traíra', texto: explicacaoDoTraira(visao.configuracao)),
     const _Secao(
       titulo: '😂 Reações',
       texto: 'Embaixo de toda carta dá para reagir com um toque. Ninguém vê quem reagiu, '

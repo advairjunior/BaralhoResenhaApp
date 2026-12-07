@@ -144,6 +144,26 @@ class ApiBaralho {
   Future<VisaoDaSala> fecharStop(String codigo, String token, int rodada) =>
       _visao('POST', '/api/salas/${_codigo(codigo)}/stop/fechar', token, corpo: {'rodada': rodada});
 
+  // 🐍 Traíra: roda por baixo das cartas, sem número de rodada.
+  Future<VisaoDaSala> comecarTraira(String codigo, String token) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/comecar', token);
+
+  Future<VisaoDaSala> pegarNoTraira(String codigo, String token, String jogadorId) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/pegar', token, corpo: {'jogadorId': jogadorId});
+
+  Future<VisaoDaSala> cumprirMissaoDoTraira(String codigo, String token) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/missao', token);
+
+  Future<VisaoDaSala> chamarReuniaoDoTraira(String codigo, String token) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/reuniao', token);
+
+  /// [jogadorId] nulo é pular.
+  Future<VisaoDaSala> votarNoTraira(String codigo, String token, String? jogadorId) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/voto', token, corpo: {'jogadorId': jogadorId});
+
+  Future<VisaoDaSala> encerrarReuniaoDoTraira(String codigo, String token) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/traira/encerrar-reuniao', token);
+
   Future<VisaoDaSala> passarABatata(String codigo, String token, int rodada) =>
       _visao('POST', '/api/salas/${_codigo(codigo)}/batata', token, corpo: {'rodada': rodada});
 
