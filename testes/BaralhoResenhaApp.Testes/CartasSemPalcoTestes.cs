@@ -42,4 +42,20 @@ public sealed class CartasSemPalcoTestes
         Assert.True(comPalco.Count == 0, "Missões de palco:\n" + string.Join("\n", comPalco));
         Assert.True(CatalogoDeCartas.Carregar().Iscas.Risadas.Count >= 8);
     }
+
+    [Fact]
+    public void PrendaEMicoDaSalaSemAlcoolNaoSaoPalco()
+    {
+        // Na sala sem álcool, a prenda é o gole de quem não bebe: contar, mostrar o celular,
+        // fazer um favor para a turma. Nada de cantar, dançar ou imitar na frente de todos.
+        var prendas = CatalogoDeCartas.Carregar().Prendas;
+        string[] todas = [.. prendas.Leve, .. prendas.Resenha, .. prendas.Picante, .. prendas.Micos];
+        var comPalco = todas
+            .Where(p => Palco.IsMatch(p) || Regex.IsMatch(p,
+                @"\bcant(e|ar|ando|a o)\b|\bdan[cç]|imite|\brap\b|discurso|declame|polichinelo|leilão|trailer|cantada para",
+                RegexOptions.IgnoreCase))
+            .ToList();
+
+        Assert.True(comPalco.Count == 0, "Prendas de palco:\n" + string.Join("\n", comPalco));
+    }
 }

@@ -172,10 +172,10 @@ public sealed record Iscas(IReadOnlyList<string> Perguntas, IReadOnlyList<string
 public sealed record Prendas(
     IReadOnlyList<string> Leve, IReadOnlyList<string> Resenha, IReadOnlyList<string> Picante, IReadOnlyList<string> Micos)
 {
-    public static Prendas Vazias { get; } = new(["Imite alguém da mesa até a turma adivinhar quem é."],
+    public static Prendas Vazias { get; } = new(["Conte o mico mais recente que você pagou."],
         ["Mostre a última foto da sua galeria."], ["Conte o seu crush mais vergonhoso."],
-        ["Cante o refrão de uma música escolhida pela turma.", "Dance sem música por 20 segundos.",
-            "Faça um discurso de agradecimento de Oscar para a turma."]);
+        ["Deixe a turma escolher a sua foto de perfil por 24 horas.", "Leve a sobremesa do próximo encontro da turma.",
+            "Responda com sinceridade três perguntas que a turma escolher."]);
 
     /// <summary>As prendas que valem até <paramref name="nivel"/>: o Leve nunca vê as de cima.</summary>
     public IReadOnlyList<string> Ate(NivelDaCarta nivel) => nivel switch
