@@ -37,7 +37,7 @@ ComoJoga comoJoga(Rodada rodada) {
         'O resto da turma só torce.',
       ]),
     Rodada(duelo: true) => ('duelo', 'Duelo', [
-        'As duas pessoas da carta se apresentam: dançam, imitam, contam, o que a carta pedir.',
+        'As duas pessoas da carta disputam o que a carta pedir: a melhor história, o melhor argumento, quem lembra mais.',
         'O resto da turma vota em segredo em quem mandou melhor. Quem está no duelo não vota.',
         'Quem perder leva 1 ponto. Quem ganhar ganha uma carta na manga.',
       ]),

@@ -61,6 +61,12 @@ no autor, até ele; errou, ponto; ninguém acertou, o autor escapa com carta na 
 - **Níveis:** 85% das cartas são do nível escolhido; o que vem de baixo são só as cartas `destaque`.
 - **Leve não é infantil:** humor de adulto sem malícia.
 - **Votação nunca é Beba se:** vira votação no celular, duelo ou tribunal.
+- **Carta sem palco** (decidido pelo proprietário em 2026-12-07): nem todo mundo topa se apresentar,
+  então carta de bebida e conversa nunca pede que alguém sozinho imite, narre, cante, dance, desfile,
+  faça sotaque, voz ou pose. Duelo é história, argumento ou memória; regra-relâmpago é armadilha de
+  fala ("proibido falar né"), não personagem. Palco só nos jogos que a turma liga para isso (mímica,
+  Palavra proibida, Roda de Música). O teste `CartasSemPalcoTestes` cobra, também nas missões de
+  fazer rir (`iscas.json`). As prendas e os micos da sala sem álcool ainda têm palco: ver com o dono.
 - **Dose de verdade:** carta com `goles` ("bebe 2") é gole direto, fora do cofrinho (`Punir`/`Perdoar`).
 - **Cronômetro sincronizado:** o servidor guarda o fim; cada celular conta a partir do que falta.
 - **Cartas na manga:** cada carta da mesa anota uma conta por pessoa (`ContaDaCarta`: pontos e goles); Escudo, Passa a bola, Devolve, Batata quente e Dobra mexem nessa conta. Mão secreta, até 3.
