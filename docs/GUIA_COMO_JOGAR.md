@@ -24,14 +24,15 @@ para carta na manga, a ficha (`cartas_na_manga.dart`).
 
 ## Refazer as capturas
 
-1. Gere o site e suba um servidor de teste na porta 5091 (o `rodar.ps1` usa a 5090):
+1. Suba o servidor de teste na porta 5091 (o `rodar.ps1` usa a 5090). O script gera o site,
+   publica a API numa pasta temporária e copia o site para o `wwwroot` do jeito certo
+   (copiado pela metade, as fotos saem sem a fonte do app):
    ```powershell
-   cd cliente; flutter build web --release; cd ..
-   dotnet publish servidor/BaralhoResenhaApp.Api -c Release -o <pasta temporária>
-   # copie cliente/build/web para <pasta temporária>/wwwroot e rode:
-   <pasta temporária>/BaralhoResenhaApp.Api.exe --urls http://localhost:5091 --contentRoot <pasta temporária>
+   .\ferramentas\guia\servidor-de-teste.ps1          # -SemSite reaproveita o build anterior
    ```
-2. Em `ferramentas/guia`: `npm install` (uma vez) e
+2. Em outro terminal, em `ferramentas/guia`: `npm install` (uma vez) e
    `node capturar.mjs ../../servidor/BaralhoResenhaApp.Api/Paginas/como-jogar`.
    O roteiro cria salas com selfies de careta e fotografa cada jogo num celular de 390 px.
+   Para refazer só algumas fotos, acrescente os nomes separados por vírgula
+   (`... como-jogar duelo,jurados,carta-BebaSe`): o roteiro roda inteiro, mas só grava essas.
 3. Confira as imagens e o guia em `http://localhost:5091/como-jogar` antes do commit.

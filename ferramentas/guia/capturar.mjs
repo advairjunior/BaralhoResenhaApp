@@ -3,7 +3,11 @@ import puppeteer from 'puppeteer-core';
 
 // Uso: com o servidor rodando na 5091 (ver docs/GUIA_COMO_JOGAR.md),
 //   node capturar.mjs ../../servidor/BaralhoResenhaApp.Api/Paginas/como-jogar
+// Para refazer só algumas fotos, passe os nomes separados por vírgula (o roteiro roda
+// inteiro, mas só grava essas): node capturar.mjs <pasta> duelo,jurados,carta-BebaSe
 const pasta = process.argv[2];
+const somente = process.argv[3]?.split(',').map((n) => n.trim());
+const grava = (nome) => !somente || somente.includes(nome);
 const base = 'http://localhost:5091';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 async function api(metodo, rota, token, corpo, bytes) {
@@ -81,7 +85,7 @@ const rolar = async (p, px) => {
   await p.mouse.move(2, 2);
   await espera(900);
 };
-const foto = (p, nome) => p.screenshot({ path: `${pasta}/${nome}.jpg`, type: 'jpeg', quality: 78 });
+const foto = async (p, nome) => { if (grava(nome)) await p.screenshot({ path: `${pasta}/${nome}.jpg`, type: 'jpeg', quality: 78 }); };
 
 // Início.
 await foto(p0, 'inicio');
@@ -354,7 +358,7 @@ for (const modo of MODOS) {
   }
   await p.mouse.move(2, 2);
   await espera(3200);
-  await p.screenshot({ path: `${pasta}/carta-${modo}.jpg`, type: 'jpeg', quality: 76, clip: { x: 25, y: 64, width: 340, height: 475 } });
+  if (grava(`carta-${modo}`)) await p.screenshot({ path: `${pasta}/carta-${modo}.jpg`, type: 'jpeg', quality: 76, clip: { x: 25, y: 64, width: 340, height: 475 } });
 }
 await p.close();
 
