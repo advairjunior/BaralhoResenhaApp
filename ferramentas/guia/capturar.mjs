@@ -20,7 +20,7 @@ async function api(metodo, rota, token, corpo, bytes) {
 }
 await espera(2500);
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu'];
+const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda'];
 
 const pagina = async () => {
   const p = await b.newPage();
@@ -192,6 +192,23 @@ await rolar(p, 750);
 await foto(p, 'chute');
 await p.close();
 
+// Na Mesma Onda: a régua com o alvo no celular de quem dá a pista e a revelação.
+s = await novaSala();
+v = await comecar(s, { nivel: 'Leve', modos: ['NaMesmaOnda'] }, (r) => r.cartaId === 'mo-001');
+const daOnda = s.nomes[v.rodada.alvo];
+p = await abrir(s, daOnda);
+await rolar(p, 650);
+await foto(p, 'onda-vez');
+await p.close();
+const alvoDaOnda = (await api('GET', s.sala, s.turma[daOnda])).rodada.meuAlvo;
+const palpites = [2, -12, 31];
+for (const [i, n] of Object.keys(s.turma).filter((n) => n !== daOnda).entries())
+  await api('POST', `${s.sala}/respostas`, s.turma[n], { rodada: v.rodada.numero, resposta: String(Math.max(0, Math.min(100, alvoDaOnda + (alvoDaOnda > 60 ? -1 : 1) * palpites[i % 3]))) });
+p = await abrir(s, Object.keys(s.turma).find((n) => n !== daOnda));
+await rolar(p, 650);
+await foto(p, 'onda');
+await p.close();
+
 // Batata quente: o botão "Falei!" no celular de quem está com a batata.
 s = await novaSala();
 v = await comecar(s, { nivel: 'Leve', modos: ['BatataQuente'] }, (r) => r.cartaId === 'bq-001');
@@ -346,7 +363,7 @@ v = await comecar(s, { nivel: 'Resenha', modos: ['EuNunca'], passarSozinho: fals
 p = await abrir(s, 'Advair');
 const MODOS = ['EuNunca', 'MaisProvavel', 'BebaSe', 'Tribunal', 'Elogios', 'Correio', 'ImagemEAcao', 'Jurados', 'Musica',
   'Impostor', 'TermineAFrase', 'DuasVerdades', 'ChutaAi', 'BatataQuente', 'IssoOuAquilo', 'QuemSouEu', 'PalavraProibida',
-  'QuemEscreveu', 'RegraRelampago'];
+  'QuemEscreveu', 'NaMesmaOnda', 'RegraRelampago'];
 const enxerga = (r, eu) => (!['Correio', 'QuemSouEu'].includes(r.modo) || r.alvo !== eu) &&
   (r.times.length === 0 || r.times.some((t) => t.mimico === eu)) && !r.souImpostor && r.duelistas.length === 0 && !r.goles;
 for (const modo of MODOS) {

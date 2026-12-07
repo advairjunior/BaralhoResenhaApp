@@ -87,6 +87,8 @@ _TemaDaCarta _temaDo(ModoDeJogo modo) => switch (modo) {
         const _TemaDaCarta(cor: Color(0xFFB91C1C), papel: Color(0xFFFFF5F5), estampa: _Estampa.alerta),
       ModoDeJogo.quemEscreveu =>
         const _TemaDaCarta(cor: Color(0xFF1E3A8A), papel: Color(0xFFF2F5FF), estampa: _Estampa.simbolo, simbolo: '“'),
+      ModoDeJogo.naMesmaOnda =>
+        const _TemaDaCarta(cor: Color(0xFF047857), papel: Color(0xFFECFDF5), estampa: _Estampa.ondas),
     };
 
 /// O selo do nível no rodapé: do verde tranquilo ao preto em brasa.

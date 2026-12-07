@@ -212,7 +212,8 @@ public sealed class BaralhoTestes
         var desafios = Parte(c => c.Duelo);
         // Adivinhar em time: a mímica e a palavra proibida, que usa os mesmos times.
         var mimica = Parte(c => c.Modo is ModoDeJogo.ImagemEAcao or ModoDeJogo.PalavraProibida);
-        Assert.True(deVoto >= 0.35, $"votação, tribunal, jurados, impostor e isso ou aquilo: {deVoto:P0}");
+        // Um terço da mesa, com folga para os jogos novos (o Na Mesma Onda também é a turma inteira palpitando).
+        Assert.True(deVoto >= 0.33, $"votação, tribunal, jurados, impostor e isso ou aquilo: {deVoto:P0}");
         // Esperado: uns 6,5% (Quem é mais provável pesa 5 de 31, e 40% dele é duelo); cada jogo novo dilui um pouco.
         Assert.True(desafios >= 0.05, $"duelos: {desafios:P0}");
         // Uma em cada 8 cartas (12,5%), com folga para cada jogo novo que entra na mistura.

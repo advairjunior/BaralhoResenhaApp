@@ -1,4 +1,4 @@
-enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu }
+enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda }
 
 enum NivelDaCarta { leve, resenha, picante, original }
 
@@ -468,6 +468,7 @@ class Rodada {
     this.opcoes = const [],
     this.proibidas = const [],
     this.fraseEmJogo,
+    this.meuAlvo,
   });
 
   factory Rodada.deJson(Map<String, dynamic> json) => Rodada(
@@ -534,6 +535,7 @@ class Rodada {
         opcoes: List<String>.from((json['opcoes'] as List?) ?? const []),
         proibidas: List<String>.from((json['proibidas'] as List?) ?? const []),
         fraseEmJogo: json['fraseEmJogo'] as int?,
+        meuAlvo: json['meuAlvo'] as int?,
       );
 
   final int numero;
@@ -659,6 +661,9 @@ class Rodada {
 
   /// Quem escreveu?: qual das [frases] está no centro, para a turma adivinhar o autor.
   final int? fraseEmJogo;
+
+  /// Na Mesma Onda: onde está o alvo na régua (0 a 100). Só chega no celular de quem dá a pista.
+  final int? meuAlvo;
 }
 
 class Momento {

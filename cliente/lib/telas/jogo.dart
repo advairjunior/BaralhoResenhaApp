@@ -19,6 +19,7 @@ import 'correio.dart';
 import 'termine_a_frase.dart';
 import 'duas_verdades.dart';
 import 'chuta_ai.dart';
+import 'na_mesma_onda.dart';
 import 'batata_quente.dart';
 import 'configuracao_do_jogo.dart';
 import 'momentos.dart';
@@ -402,6 +403,7 @@ class _AreaDeAcao extends StatelessWidget {
             ModoDeJogo.termineAFrase => RevelacaoDasFrases(visao: visao, revelacao: revelacao),
             ModoDeJogo.duasVerdades => RevelacaoDaMentira(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.chutaAi => RevelacaoDosChutes(visao: visao, rodada: rodada, revelacao: revelacao),
+            ModoDeJogo.naMesmaOnda => RevelacaoDaOnda(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.batataQuente => RevelacaoDaBatata(visao: visao, revelacao: revelacao),
             ModoDeJogo.issoOuAquilo => RevelacaoDasEscolhas(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.quemSouEu => RevelacaoDoQuemSouEu(visao: visao, rodada: rodada, revelacao: revelacao),
@@ -547,6 +549,14 @@ class _AreaDeAcao extends StatelessWidget {
           acoes: acoes,
           opcoes: ChutarNumero(key: ValueKey('chute-${rodada.numero}'), rodada: rodada, acoes: acoes),
         ),
+      ModoDeJogo.naMesmaOnda => _Respondendo(
+          visao: visao,
+          rodada: rodada,
+          acoes: acoes,
+          opcoes: visao.euId == rodada.alvo
+              ? PistaDaOnda(rodada: rodada)
+              : PalpitarNaOnda(key: ValueKey('onda-${rodada.numero}'), rodada: rodada, acoes: acoes),
+        ),
       ModoDeJogo.termineAFrase => _Respondendo(
           visao: visao,
           rodada: rodada,
@@ -650,7 +660,9 @@ class _Respondendo extends StatelessWidget {
                           ? 'Os jurados estão te avaliando…'
                           : rodada.modo == ModoDeJogo.duasVerdades
                               ? 'A turma está tentando achar a sua mentira…'
-                              : 'A turma está te julgando…')
+                              : rodada.modo == ModoDeJogo.naMesmaOnda
+                                  ? 'Só você vê o alvo. Dê uma pista em voz alta e espere a turma cravar.'
+                                  : 'A turma está te julgando…')
               : correio
                   ? (rodada.minhaResposta == null ? 'Escreva em segredo:' : 'Bilhete guardado. Dá para trocar até revelar.')
                   : frase && rodada.escrevendo
@@ -666,6 +678,8 @@ class _Respondendo extends StatelessWidget {
                       ModoDeJogo.impostor => 'Depois das pistas, vote em segredo em quem é o impostor:',
                       ModoDeJogo.duasVerdades => 'Qual é a mentira? Vote em segredo:',
                       ModoDeJogo.chutaAi => 'Chute em segredo:',
+                      ModoDeJogo.naMesmaOnda =>
+                        'Ouça a pista de ${visao.jogador(rodada.alvo ?? '')?.nome ?? 'quem está na vez'} e arraste em segredo:',
                       ModoDeJogo.issoOuAquilo => 'Escolha em segredo:',
                       _ => 'Vote em segredo:',
                     }
@@ -681,6 +695,8 @@ class _Respondendo extends StatelessWidget {
               ? '${rodada.respostas} de ${votantes.length} já escreveram'
               : rodada.modo == ModoDeJogo.chutaAi
                   ? '${rodada.respostas} de ${votantes.length} chutaram'
+                  : rodada.modo == ModoDeJogo.naMesmaOnda
+                  ? '${rodada.respostas} de ${votantes.length} cravaram'
                   : rodada.modo == ModoDeJogo.issoOuAquilo
                   ? '${rodada.respostas} de ${votantes.length} escolheram'
                   : rodada.duelo || frase || rodada.modo == ModoDeJogo.duasVerdades
@@ -717,7 +733,8 @@ bool _ficaDeFora(Rodada rodada) =>
     rodada.modo == ModoDeJogo.tribunal ||
     rodada.modo == ModoDeJogo.correio ||
     rodada.modo == ModoDeJogo.jurados ||
-    rodada.modo == ModoDeJogo.duasVerdades;
+    rodada.modo == ModoDeJogo.duasVerdades ||
+    rodada.modo == ModoDeJogo.naMesmaOnda;
 
 class _BotaoDeResposta extends StatelessWidget {
   const _BotaoDeResposta({required this.rotulo, required this.escolhido, required this.aoTocar});

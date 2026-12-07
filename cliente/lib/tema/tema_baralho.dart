@@ -35,6 +35,7 @@ abstract final class CoresBaralho {
   static const quemSouEu = Color(0xFF06B6D4);
   static const palavraProibida = Color(0xFFB45309);
   static const quemEscreveu = Color(0xFF7C3AED);
+  static const onda = Color(0xFF34D399);
 }
 
 abstract final class EspacoBaralho {

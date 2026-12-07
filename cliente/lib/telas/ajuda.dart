@@ -123,6 +123,14 @@ ComoJoga comoJoga(Rodada rodada) {
         'Quem chutou mais longe leva 1 ponto. Quem chegou mais perto distribui goles. '
             'Acertou na mosca? Ganha uma carta na manga.',
       ]),
+    Rodada(modo: ModoDeJogo.naMesmaOnda) => ('naMesmaOnda', ModoDeJogo.naMesmaOnda.titulo, [
+        'A carta é uma régua entre dois lados, como "Comida ruim ↔ Comida boa".',
+        'Só a pessoa da vez vê no celular onde está o alvo. Ela diz uma pista em voz alta: '
+            'uma coisa que caia ali ("pastel de rodoviária"). Não vale número nem o nome dos lados.',
+        'O resto arrasta o ponteiro e toca em "Cravar", em segredo. Dá para trocar até todo mundo cravar.',
+        'Ficou a mais de 20 do alvo? Leva 1 ponto. Ninguém pegou a onda? Quem deu a pista leva junto. '
+            'Cravou na mosca? Ganha uma carta na manga.',
+      ]),
     Rodada(modo: ModoDeJogo.batataQuente) => ('batataQuente', ModoDeJogo.batataQuente.titulo, [
         'A carta dá a categoria ("marcas de cerveja"). A batata começa com quem a carta chamou.',
         'Com a batata, fale uma coisa da categoria em voz alta e toque em "Falei!": ela passa para o próximo.',

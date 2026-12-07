@@ -223,6 +223,9 @@ public sealed class Rodada
     /// <summary>Duas verdades e uma mentira: qual das três é a mentira. Segredo até a revelação.</summary>
     public int? Mentira { get; set; }
 
+    /// <summary>Na Mesma Onda: onde está o alvo na régua (0 a 100). Só a pessoa da vez vê.</summary>
+    public int? Onda { get; init; }
+
     /// <summary>Batata quente: quem está com a batata agora.</summary>
     public Guid? ComABatata { get; set; }
 
@@ -238,7 +241,7 @@ public sealed class Rodada
     public bool PedeResposta =>
         Carta.Modo is ModoDeJogo.EuNunca or ModoDeJogo.Tribunal or ModoDeJogo.Correio
             or ModoDeJogo.Jurados or ModoDeJogo.Impostor or ModoDeJogo.TermineAFrase or ModoDeJogo.DuasVerdades
-            or ModoDeJogo.ChutaAi or ModoDeJogo.IssoOuAquilo or ModoDeJogo.QuemEscreveu ||
+            or ModoDeJogo.ChutaAi or ModoDeJogo.IssoOuAquilo or ModoDeJogo.QuemEscreveu or ModoDeJogo.NaMesmaOnda ||
         (Carta.Modo == ModoDeJogo.MaisProvavel && Votacao);
 }
 
@@ -584,6 +587,7 @@ public sealed partial class Sala
             if (rodada.Carta.Modo == ModoDeJogo.DuasVerdades) ValidarVotoNaMentira(rodada, jogador, resposta);
             if (rodada.Carta.Modo == ModoDeJogo.Impostor) ValidarVotoNoImpostor(jogador, resposta);
             if (rodada.Carta.Modo == ModoDeJogo.ChutaAi) resposta = ValidarChute(resposta);
+            if (rodada.Carta.Modo == ModoDeJogo.NaMesmaOnda) resposta = ValidarPalpiteNaOnda(rodada, jogador, resposta);
             if (rodada.Carta.Modo == ModoDeJogo.IssoOuAquilo) ValidarEscolha(resposta);
 
             if (rodada.Carta.Modo == ModoDeJogo.EuNunca && resposta is not (RespostaJa or RespostaNunca))
@@ -797,7 +801,7 @@ public sealed partial class Sala
             .OrderBy(j => j.Chamadas).ThenBy(_ => _sorteio.Next()).Take(2).ToList();
         if (carta.Texto.Contains("{jogador}") ||
             carta.Modo is ModoDeJogo.Tribunal or ModoDeJogo.Correio or ModoDeJogo.Jurados or ModoDeJogo.Musica
-                or ModoDeJogo.DuasVerdades or ModoDeJogo.BatataQuente or ModoDeJogo.QuemSouEu)
+                or ModoDeJogo.DuasVerdades or ModoDeJogo.BatataQuente or ModoDeJogo.QuemSouEu or ModoDeJogo.NaMesmaOnda)
             sorteados[0].Chamadas++;
         if (carta.Texto.Contains("{jogador2}") && sorteados.Count == 2) sorteados[1].Chamadas++;
         var texto = carta.Texto
@@ -812,7 +816,7 @@ public sealed partial class Sala
             Texto = texto,
             // No tribunal, o réu é o {jogador} da carta; no correio, quem está na foto.
             Alvo = carta.Modo is ModoDeJogo.Tribunal or ModoDeJogo.Correio or ModoDeJogo.Jurados or ModoDeJogo.DuasVerdades
-                or ModoDeJogo.QuemSouEu
+                or ModoDeJogo.QuemSouEu or ModoDeJogo.NaMesmaOnda
                 ? sorteados[0].Id
                 : null,
             // Elogio e duelo são sempre no celular: a graça é a foto de quem a turma escolheu.
@@ -830,7 +834,8 @@ public sealed partial class Sala
             },
             Impostor = impostor?.Id,
             ComABatata = carta.Modo == ModoDeJogo.BatataQuente ? sorteados[0].Id : null,
-            EstouraEm = carta.Modo == ModoDeJogo.BatataQuente ? AcenderOPavio() : null
+            EstouraEm = carta.Modo == ModoDeJogo.BatataQuente ? AcenderOPavio() : null,
+            Onda = carta.Modo == ModoDeJogo.NaMesmaOnda ? SortearOnda(_sorteio) : null
         };
         PresenteDaRodada();
         if (carta.Modo == ModoDeJogo.RegraRelampago)
@@ -856,7 +861,8 @@ public sealed partial class Sala
         }
         var todosResponderam = rodada.Carta.Modo switch
         {
-            ModoDeJogo.Tribunal or ModoDeJogo.Correio or ModoDeJogo.Jurados or ModoDeJogo.DuasVerdades =>
+            ModoDeJogo.Tribunal or ModoDeJogo.Correio or ModoDeJogo.Jurados or ModoDeJogo.DuasVerdades
+                or ModoDeJogo.NaMesmaOnda =>
                 rodada.Respostas.Count > 0 &&
                 NaMesa.Where(j => j.Id != rodada.Alvo).All(j => rodada.Respostas.ContainsKey(j.Id)),
             ModoDeJogo.MaisProvavel when rodada.Duelistas.Count > 0 => rodada.Respostas.Count > 0 &&
@@ -900,6 +906,10 @@ public sealed partial class Sala
         else if (rodada.Carta.Modo == ModoDeJogo.ChutaAi)
         {
             revelacao = RevelarChutes(rodada, respostas);
+        }
+        else if (rodada.Carta.Modo == ModoDeJogo.NaMesmaOnda)
+        {
+            revelacao = RevelarOnda(rodada, respostas);
         }
         else if (rodada.Carta.Modo == ModoDeJogo.QuemEscreveu)
         {

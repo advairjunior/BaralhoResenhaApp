@@ -81,7 +81,14 @@ public enum ModoDeJogo
     /// Quem escreveu?: pergunta pessoal; cada um responde em segredo, uma resposta vai
     /// para o centro e a turma vota em quem escreveu.
     /// </summary>
-    QuemEscreveu
+    QuemEscreveu,
+
+    /// <summary>
+    /// Na Mesma Onda: a carta é uma régua entre dois lados. Só a pessoa da vez vê onde
+    /// está o alvo (0 a 100) e dá uma pista em voz alta; a turma arrasta o ponteiro em
+    /// segredo. Quem ficou longe do alvo leva ponto.
+    /// </summary>
+    NaMesmaOnda
 }
 
 /// <summary>
@@ -242,6 +249,6 @@ public sealed record ConfiguracaoDoJogo(
             ModoDeJogo.Tribunal, ModoDeJogo.Elogios, ModoDeJogo.ImagemEAcao, ModoDeJogo.Jurados,
             ModoDeJogo.Musica, ModoDeJogo.Impostor, ModoDeJogo.TermineAFrase, ModoDeJogo.DuasVerdades,
             ModoDeJogo.ChutaAi, ModoDeJogo.BatataQuente, ModoDeJogo.IssoOuAquilo,
-            ModoDeJogo.QuemSouEu, ModoDeJogo.PalavraProibida, ModoDeJogo.QuemEscreveu],
+            ModoDeJogo.QuemSouEu, ModoDeJogo.PalavraProibida, ModoDeJogo.QuemEscreveu, ModoDeJogo.NaMesmaOnda],
         ZonaSegura: true);
 }

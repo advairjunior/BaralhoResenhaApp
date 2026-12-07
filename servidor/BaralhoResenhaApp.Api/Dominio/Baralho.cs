@@ -93,6 +93,8 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
         [ModoDeJogo.PalavraProibida] = 2,
         // Escrever e votar demora, como o Termine a frase.
         [ModoDeJogo.QuemEscreveu] = 1,
+        // Uma pista e um arrasto: rápido, mas a pessoa da vez precisa pensar na pista.
+        [ModoDeJogo.NaMesmaOnda] = 1,
     };
 
     /// <summary>

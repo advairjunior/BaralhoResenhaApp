@@ -49,7 +49,10 @@ em 90 s; acertou, carta na manga; o tempo acabou, ponto; quem criou a sala marca
 Palavra proibida (a mímica falada: quem explica vê a palavra e 4 proibidas; mesmos times, 60 s e
 resultado da mímica, mas não conta para o prêmio de artista da mímica; 3+ pessoas) ·
 Quem escreveu? (pergunta pessoal; cada um responde em segredo, uma resposta vai para o centro e todos votam
-no autor, até ele; errou, ponto; ninguém acertou, o autor escapa com carta na manga; 3+ pessoas).
+no autor, até ele; errou, ponto; ninguém acertou, o autor escapa com carta na manga; 3+ pessoas) ·
+Na Mesma Onda (2026-12-07; régua entre dois lados, `mo-`; o servidor sorteia o alvo de 0 a 100 e só o
+celular da pessoa da vez recebe; a turma crava no ponteiro; a mais de 20 do alvo, ponto; ninguém a
+20, quem deu a pista leva junto; até 3, carta na manga).
 
 ## Regras de produto já decididas
 
@@ -156,11 +159,8 @@ que ele escrever. Quando ele avisar que terminou, ler as marcações e aplicar e
     mas baixa dezenas de MB e pode ser lenta no celular. Testar num protótipo antes.
   - Clonar a voz de alguém da mesa: só com serviço pago (ElevenLabs) ou modelo aberto em GPU própria.
     Esbarra em "nada sai da sala" e no custo; não há nada pronto para Flutter.
-- Jogos novos para depois (escolhidos pelo proprietário em 2026-10-30, junto com o Chuta aí e a
-  Batata quente, que já entraram):
-  - 📡 Na Mesma Onda (estilo Wavelength): a pessoa da vez vê um alvo escondido numa régua
-    ("comida ruim ↔ comida boa"), dá uma pista em voz alta e a turma arrasta um ponteiro; quanto
-    mais perto do alvo, menos gente bebe. Esforço médio.
+- Jogos novos para depois (escolhidos pelo proprietário em 2026-10-30, junto com o Chuta aí, a
+  Batata quente e o Na Mesma Onda, que já entraram):
   - 🛑 Stop / Adedonha: sai uma letra e umas categorias, cada um escreve no celular, o primeiro
     aperta STOP para todos; na revelação a turma derruba resposta forçada no voto e resposta
     repetida não vale. Esforço médio (o grosso é a votação para derrubar).
