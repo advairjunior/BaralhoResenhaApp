@@ -16,6 +16,9 @@ public sealed partial class Sala
             var jogador = ExigirAnfitriao(token, SoQuemCriouPuxaCarta);
             if (Fase is FaseDaSala.Lobby or FaseDaSala.Fim || !RodadaEmAndamento(numeroDaRodada)) return null;
             var carta = Rodada!.Carta;
+            if (carta.Modo == ModoDeJogo.Fodinha)
+                throw new AcaoNaoPermitidaException(
+                    "A Fodinha não sai do baralho: para parar, troque o jogo ou encerre a noite.");
             _tiradas.Add(carta.Id);
             jogador.Estatisticas.Tiradas++;
             // Regra-relâmpago tirada não vale mais.

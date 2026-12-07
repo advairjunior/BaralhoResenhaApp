@@ -131,6 +131,9 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
             // Com três, dois inocentes e um impostor: o primeiro voto já entrega.
             .Where(modo => modo != ModoDeJogo.Impostor || quantidadeDeJogadores >= 4)
             .Where(modo => modo != ModoDeJogo.RegraRelampago || !regraEmAndamento)
+            // A Fodinha é uma partida inteira: só sai quando é o único jogo, e com pelo menos 2.
+            .Where(modo => modo != ModoDeJogo.Fodinha ||
+                configuracao.Modos.Distinct().Count() == 1 && quantidadeDeJogadores >= 2)
             .ToList();
 
         if (modos.Remove(ModoDeJogo.Musica) &&

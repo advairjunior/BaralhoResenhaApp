@@ -102,6 +102,56 @@ public sealed class SalasApiTestes(WebApplicationFactory<Program> fabrica)
     }
 
     [Fact]
+    public async Task NaFodinhaCadaUmApostaEJogaNaSuaVezENinguemVeACartaDosOutros()
+    {
+        var ana = await CriarSala("Ana");
+        var turma = new[] { ana, await Entrar(ana.Codigo, "Bia"), await Entrar(ana.Codigo, "Caio") };
+        var sala = $"/api/salas/{ana.Codigo}";
+        await Enviar(HttpMethod.Put, $"{sala}/configuracao", ana.Token,
+            new { nivel = "Leve", modos = new[] { "Fodinha" }, zonaSegura = true, passarSozinho = false });
+        await Enviar(HttpMethod.Post, $"{sala}/comecar", ana.Token);
+        var rodada = (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada");
+        var numero = rodada.GetProperty("numero").GetInt32();
+        var fodinha = rodada.GetProperty("fodinha");
+        Assert.Equal(0, fodinha.GetProperty("minhaMao").GetArrayLength());
+        Assert.Equal(2, fodinha.GetProperty("naTesta").EnumerateObject().Count());
+
+        async Task<(Entrada Quem, JsonElement Fodinha)> DaVez()
+        {
+            var vez = (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada").GetProperty("fodinha").GetProperty("vez").GetString();
+            var quem = turma.Single(j => Visao(ana.Codigo, j.Token).Result.GetProperty("euId").GetString() == vez);
+            return (quem, (await Visao(ana.Codigo, quem.Token)).GetProperty("rodada").GetProperty("fodinha"));
+        }
+
+        var (primeiro, _) = await DaVez();
+        var outro = turma.First(j => j != primeiro);
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await Enviar(HttpMethod.Post, $"{sala}/fodinha/aposta", outro.Token, new { rodada = numero, vazas = 0 })).StatusCode);
+        for (var i = 0; i < 3; i++)
+        {
+            var (quem, visao) = await DaVez();
+            var proibida = visao.GetProperty("apostaProibida");
+            var vazas = proibida.ValueKind == JsonValueKind.Number && proibida.GetInt32() == 0 ? 1 : 0;
+            Assert.Equal(HttpStatusCode.OK,
+                (await Enviar(HttpMethod.Post, $"{sala}/fodinha/aposta", quem.Token, new { rodada = numero, vazas })).StatusCode);
+        }
+        for (var i = 0; i < 3; i++)
+        {
+            var (quem, _) = await DaVez();
+            Assert.Equal(HttpStatusCode.OK,
+                (await Enviar(HttpMethod.Post, $"{sala}/fodinha/carta", quem.Token, new { rodada = numero, carta = 0 })).StatusCode);
+        }
+        Assert.Equal("FimDaMao", (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada").GetProperty("fodinha").GetProperty("fase").GetString());
+
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await Enviar(HttpMethod.Post, $"{sala}/fodinha/proxima-mao", turma[1].Token, new { rodada = numero })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await Enviar(HttpMethod.Post, $"{sala}/fodinha/proxima-mao", ana.Token, new { rodada = numero })).StatusCode);
+        var minhaMao = (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada").GetProperty("fodinha").GetProperty("minhaMao");
+        Assert.Equal(2, minhaMao.GetArrayLength());
+    }
+
+    [Fact]
     public async Task SoQuemEstaComABatataPassaEOPavioNaoVaiParaOCelular()
     {
         var ana = await CriarSala("Ana");

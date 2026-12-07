@@ -57,7 +57,67 @@ public sealed record RodadaVisivel(
     IReadOnlyList<string> Opcoes,
     IReadOnlyList<string> Proibidas,
     int? FraseEmJogo,
-    int? MeuAlvo);
+    int? MeuAlvo,
+    FodinhaVisivel? Fodinha);
+
+/// <summary>
+/// O que um celular enxerga da Fodinha: a própria mão e nunca a dos outros. Na mão de
+/// 1 carta (na testa) é o contrário: vê a dos outros e não a sua.
+/// </summary>
+/// <param name="CartasComigo">Quantas cartas eu ainda tenho (na testa, sem saber qual).</param>
+/// <param name="Perdas">Quantas vidas cada um perdeu na mão que acabou.</param>
+/// <param name="Prendas">Sala sem álcool: a prenda de cada vida perdida na mão que acabou.</param>
+public sealed record FodinhaVisivel(
+    FaseDaFodinha Fase,
+    int Mao,
+    int CartasNaMao,
+    string Vira,
+    string Manilha,
+    Guid Distribuidor,
+    IReadOnlyList<Guid> Ordem,
+    Guid? Vez,
+    int? ApostaProibida,
+    IReadOnlyList<string> MinhaMao,
+    int CartasComigo,
+    IReadOnlyDictionary<Guid, string> NaTesta,
+    IReadOnlyDictionary<Guid, int> Apostas,
+    IReadOnlyDictionary<Guid, int> Vazas,
+    IReadOnlyDictionary<Guid, int> Vidas,
+    IReadOnlyList<CartaNaMesa> Mesa,
+    VazaJogada? UltimaVaza,
+    IReadOnlyDictionary<Guid, int> Perdas,
+    IReadOnlyDictionary<Guid, IReadOnlyList<string>> Prendas,
+    IReadOnlyList<Guid> Vencedores)
+{
+    internal static FodinhaVisivel Montar(Fodinha fodinha, Rodada rodada, Guid eu)
+    {
+        var minha = fodinha.Maos.GetValueOrDefault(eu) ?? [];
+        var naTesta = fodinha.NaTesta && fodinha.Fase is FaseDaFodinha.Apostando or FaseDaFodinha.Jogando;
+        return new FodinhaVisivel(
+            fodinha.Fase,
+            fodinha.Mao,
+            fodinha.CartasNaMao,
+            fodinha.Vira.ToString(),
+            fodinha.Manilha,
+            fodinha.Distribuidor,
+            [.. fodinha.OrdemDaMao],
+            fodinha.Vez,
+            fodinha.ApostaProibida,
+            naTesta ? [] : minha.Select(carta => carta.ToString()).ToList(),
+            minha.Count,
+            naTesta
+                ? fodinha.Maos.Where(m => m.Key != eu && m.Value.Count > 0).ToDictionary(m => m.Key, m => m.Value[0].ToString())
+                : new Dictionary<Guid, string>(),
+            new Dictionary<Guid, int>(fodinha.Apostas),
+            new Dictionary<Guid, int>(fodinha.Vazas),
+            new Dictionary<Guid, int>(fodinha.Vidas),
+            [.. fodinha.Mesa],
+            fodinha.UltimaVaza,
+            new Dictionary<Guid, int>(fodinha.Perdas),
+            rodada.PrendasDaMao.ToDictionary(p => p.Key, p => (IReadOnlyList<string>)[.. p.Value]),
+            fodinha.Vencedores);
+    }
+}
 
 /// <summary>Esquenta sozinho: em que nível a noite está e quando sobe.</summary>
 /// <param name="SobeEm">Cartas até subir; nulo quando já chegou ao limite.</param>
@@ -163,7 +223,8 @@ public sealed record VisaoDaSala(
                     rodada.ProibidasPara(eu.Id, sala.Fase == FaseDaSala.Revelada),
                     rodada.FraseEmJogo,
                     // Na Mesma Onda: o alvo é segredo de quem dá a pista; a turma vê na revelação.
-                    rodada.Alvo == eu.Id ? rodada.Onda : null),
+                    rodada.Alvo == eu.Id ? rodada.Onda : null,
+                    rodada.Fodinha is { } fodinha ? FodinhaVisivel.Montar(fodinha, rodada, eu.Id) : null),
             sala.Regra is { } regra ? regra with { PodemVacilar = sala.QuemPodeVacilar(regra) } : null,
             sala.Momentos.Select(m => new MomentoVisivel(
                 m.Id, m.JogadorId, m.NomeDoJogador, m.Rodada, m.Texto, Endereco(m.Foto))).ToList(),

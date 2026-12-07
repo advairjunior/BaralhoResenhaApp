@@ -20,7 +20,7 @@ async function api(metodo, rota, token, corpo, bytes) {
 }
 await espera(2500);
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda'];
+const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda', 'fodinha'];
 
 const pagina = async () => {
   const p = await b.newPage();
@@ -209,6 +209,35 @@ await rolar(p, 650);
 await foto(p, 'onda');
 await p.close();
 
+// Fodinha: a mão de 1 carta (na testa) e uma mão de 2 cartas, na vez de alguém jogar.
+s = await novaSala();
+v = await comecar(s, { nivel: 'Resenha', modos: ['Fodinha'], passarSozinho: false });
+const daVezNaFodinha = async () => {
+  const f = (await api('GET', s.sala, s.turma.Advair)).rodada.fodinha;
+  return { f, nome: f.vez ? s.nomes[f.vez] : null };
+};
+let vez = await daVezNaFodinha();
+p = await abrir(s, vez.nome);
+await rolar(p, 420);
+await foto(p, 'fodinha-testa');
+await p.close();
+const jogarAMao = async () => {
+  for (vez = await daVezNaFodinha(); vez.f.fase === 'Apostando'; vez = await daVezNaFodinha())
+    await api('POST', `${s.sala}/fodinha/aposta`, s.turma[vez.nome], { rodada: v.rodada.numero, vazas: vez.f.apostaProibida === 0 ? 1 : 0 });
+  for (; vez.f.fase === 'Jogando'; vez = await daVezNaFodinha())
+    await api('POST', `${s.sala}/fodinha/carta`, s.turma[vez.nome], { rodada: v.rodada.numero, carta: 0 });
+};
+await jogarAMao();
+await api('POST', `${s.sala}/fodinha/proxima-mao`, s.turma.Advair, { rodada: v.rodada.numero });
+for (vez = await daVezNaFodinha(); vez.f.fase === 'Apostando'; vez = await daVezNaFodinha())
+  await api('POST', `${s.sala}/fodinha/aposta`, s.turma[vez.nome], { rodada: v.rodada.numero, vazas: vez.f.apostaProibida === 1 ? 0 : 1 });
+await api('POST', `${s.sala}/fodinha/carta`, s.turma[vez.nome], { rodada: v.rodada.numero, carta: 0 });
+vez = await daVezNaFodinha();
+p = await abrir(s, vez.nome);
+await rolar(p, 420);
+await foto(p, 'fodinha');
+await p.close();
+
 // Batata quente: o botão "Falei!" no celular de quem está com a batata.
 s = await novaSala();
 v = await comecar(s, { nivel: 'Leve', modos: ['BatataQuente'] }, (r) => r.cartaId === 'bq-001');
@@ -363,7 +392,7 @@ v = await comecar(s, { nivel: 'Resenha', modos: ['EuNunca'], passarSozinho: fals
 p = await abrir(s, 'Advair');
 const MODOS = ['EuNunca', 'MaisProvavel', 'BebaSe', 'Tribunal', 'Elogios', 'Correio', 'ImagemEAcao', 'Jurados', 'Musica',
   'Impostor', 'TermineAFrase', 'DuasVerdades', 'ChutaAi', 'BatataQuente', 'IssoOuAquilo', 'QuemSouEu', 'PalavraProibida',
-  'QuemEscreveu', 'NaMesmaOnda', 'RegraRelampago'];
+  'QuemEscreveu', 'NaMesmaOnda', 'Fodinha', 'RegraRelampago'];
 const enxerga = (r, eu) => (!['Correio', 'QuemSouEu'].includes(r.modo) || r.alvo !== eu) &&
   (r.times.length === 0 || r.times.some((t) => t.mimico === eu)) && !r.souImpostor && r.duelistas.length === 0 && !r.goles;
 for (const modo of MODOS) {

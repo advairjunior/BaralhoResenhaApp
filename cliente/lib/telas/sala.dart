@@ -32,6 +32,9 @@ abstract interface class AcoesDaSala {
   Future<void> escolherFavorito(int indice);
   Future<void> escreverDuasVerdades(List<String> frases, int mentira);
   Future<void> passarABatata();
+  Future<void> apostarNaFodinha(int vazas);
+  Future<void> jogarNaFodinha(int carta);
+  Future<void> proximaMaoDaFodinha();
   Future<void> marcarVacilo(String jogadorId);
   Future<void> resultadoDaMimica(int? vencedor);
   Future<void> resultadoDoQuemSouEu({required bool acertou});
@@ -267,6 +270,16 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
 
   @override
   Future<void> passarABatata() => _agir((token) => widget.api.passarABatata(_codigo, token, _rodada));
+
+  @override
+  Future<void> apostarNaFodinha(int vazas) =>
+      _agir((token) => widget.api.apostarNaFodinha(_codigo, token, _rodada, vazas));
+
+  @override
+  Future<void> jogarNaFodinha(int carta) => _agir((token) => widget.api.jogarNaFodinha(_codigo, token, _rodada, carta));
+
+  @override
+  Future<void> proximaMaoDaFodinha() => _agir((token) => widget.api.proximaMaoDaFodinha(_codigo, token, _rodada));
 
   @override
   Future<void> marcarVacilo(String jogadorId) =>

@@ -102,6 +102,16 @@ class ApiBaralho {
           corpo: {'rodada': rodada, 'frases': frases, 'mentira': mentira});
 
   /// Batata quente: quem está com a batata falou e passa para o próximo.
+  Future<VisaoDaSala> apostarNaFodinha(String codigo, String token, int rodada, int vazas) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/fodinha/aposta', token, corpo: {'rodada': rodada, 'vazas': vazas});
+
+  /// Fodinha: [carta] é a posição da carta na mão (na testa, sempre 0).
+  Future<VisaoDaSala> jogarNaFodinha(String codigo, String token, int rodada, int carta) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/fodinha/carta', token, corpo: {'rodada': rodada, 'carta': carta});
+
+  Future<VisaoDaSala> proximaMaoDaFodinha(String codigo, String token, int rodada) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/fodinha/proxima-mao', token, corpo: {'rodada': rodada});
+
   Future<VisaoDaSala> passarABatata(String codigo, String token, int rodada) =>
       _visao('POST', '/api/salas/${_codigo(codigo)}/batata', token, corpo: {'rodada': rodada});
 

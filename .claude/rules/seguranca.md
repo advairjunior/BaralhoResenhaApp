@@ -26,6 +26,8 @@
 - Correio da Resenha é anônimo de verdade: os bilhetes saem embaralhados e sem autor,
   nem quem criou a sala sabe quem escreveu.
 - Imagem e Ação: a palavra só é enviada ao celular de quem faz a mímica.
+- Fodinha: a mão de cada um só vai para o próprio celular; na mão de 1 carta (na testa), vai a
+  carta dos outros e nunca a sua. O alvo do Na Mesma Onda só vai para quem dá a pista.
 
 ## Operações Git
 

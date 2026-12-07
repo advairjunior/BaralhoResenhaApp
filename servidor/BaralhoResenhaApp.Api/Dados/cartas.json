@@ -1177,5 +1177,6 @@
   { "id": "mo-040", "modo": "NaMesmaOnda", "nivel": "Picante", "texto": "Cantada ruim ↔ Cantada que funciona", "opcoes": ["Cantada ruim", "Cantada que funciona"] },
   { "id": "mo-041", "modo": "NaMesmaOnda", "nivel": "Picante", "texto": "Inocente ↔ Safado(a)", "opcoes": ["Inocente", "Safado(a)"] },
   { "id": "mo-042", "modo": "NaMesmaOnda", "nivel": "Picante", "texto": "Roupa de missa ↔ Roupa de balada", "opcoes": ["Roupa de missa", "Roupa de balada"] },
-  { "id": "mo-043", "modo": "NaMesmaOnda", "nivel": "Picante", "texto": "Papo de família ↔ Papo proibidão", "opcoes": ["Papo de família", "Papo proibidão"] }
+  { "id": "mo-043", "modo": "NaMesmaOnda", "nivel": "Picante", "texto": "Papo de família ↔ Papo proibidão", "opcoes": ["Papo de família", "Papo proibidão"] },
+  { "id": "fo-001", "modo": "Fodinha", "nivel": "Leve", "texto": "Fodinha: 3 vidas e manilha da virada. Errou a aposta, perde vida." }
 ]

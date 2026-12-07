@@ -123,6 +123,16 @@ ComoJoga comoJoga(Rodada rodada) {
         'Quem chutou mais longe leva 1 ponto. Quem chegou mais perto distribui goles. '
             'Acertou na mosca? Ganha uma carta na manga.',
       ]),
+    Rodada(modo: ModoDeJogo.fodinha) => ('fodinha', ModoDeJogo.fodinha.titulo, [
+        'Baralho de 40 cartas (sem 8, 9 e 10), na ordem do truco: 3, 2, A, K, J, Q, 7, 6, 5, 4. O naipe não importa.',
+        'A cada mão vira-se uma carta: a manilha é a seguinte a ela e ganha de tudo. Entre manilhas, '
+            'paus (zap) > copas > espadas > ouros.',
+        'Começando à esquerda de quem deu, cada um aposta quantas vazas vai fazer. Quem deu é o pé '
+            'e não pode apostar o número que fecha a conta.',
+        'Cada um joga uma carta na sua vez; a maior leva a vaza. Cartas iguais melam e leva a maior que sobrou.',
+        'Errou a aposta? Perde a diferença em vidas, e cada vida é um gole. Cada um tem 3; o último vivo vence.',
+        'A mão sobe de 1 carta até o máximo e desce. Na de 1 carta, a sua vai na testa: você vê a dos outros, não a sua.',
+      ]),
     Rodada(modo: ModoDeJogo.naMesmaOnda) => ('naMesmaOnda', ModoDeJogo.naMesmaOnda.titulo, [
         'A carta é uma régua entre dois lados, como "Comida ruim ↔ Comida boa".',
         'Só a pessoa da vez vê no celular onde está o alvo. Ela diz uma pista em voz alta: '

@@ -19,6 +19,7 @@ import 'correio.dart';
 import 'termine_a_frase.dart';
 import 'duas_verdades.dart';
 import 'chuta_ai.dart';
+import 'fodinha.dart';
 import 'na_mesma_onda.dart';
 import 'batata_quente.dart';
 import 'configuracao_do_jogo.dart';
@@ -118,7 +119,8 @@ class Jogo extends StatelessWidget {
                 // Quem está na foto do correio não vê a pergunta: fica de fora.
                 if (rodada.modo == ModoDeJogo.correio && rodada.alvo == visao.euId && rodada.revelacao == null)
                   const DeForaDoCorreio()
-                else
+                // A Fodinha é uma partida: no lugar da carta, a mesa (no painel de ação).
+                else if (rodada.modo != ModoDeJogo.fodinha)
                   // Carta nova, carta virada: a chave nova faz a virada de novo.
                   CartaQueVira(key: ValueKey(rodada.numero), rodada: rodada, semAlcool: visao.configuracao.semAlcool),
                 _BarraDaCarta(visao: visao, rodada: rodada, acoes: acoes),
@@ -142,7 +144,8 @@ class Jogo extends StatelessWidget {
                 UsosDasCartas(visao: visao, rodada: rodada),
                 _AreaDeAcao(visao: visao, rodada: rodada, acoes: acoes),
                 PassarSozinho(key: ValueKey('passar-${rodada.numero}'), visao: visao, rodada: rodada, acoes: acoes),
-                MinhaMao(visao: visao, rodada: rodada, acoes: acoes),
+                // Na Fodinha, a mão é a do baralho: as cartas na manga ficam para os outros jogos.
+                if (rodada.modo != ModoDeJogo.fodinha) MinhaMao(visao: visao, rodada: rodada, acoes: acoes),
               ],
             ),
           ),
@@ -335,7 +338,8 @@ class _BarraDaCarta extends StatelessWidget {
             onPressed: () => abrirComoJoga(context, visao, rodada),
             child: const Text('ⓘ Como joga'),
           ),
-          if (souAnfitriao)
+          // A Fodinha é a única carta da partida: não tem o que tirar.
+          if (souAnfitriao && rodada.modo != ModoDeJogo.fodinha)
           TextButton(
             key: const Key('tira-essa'),
             style: TextButton.styleFrom(foregroundColor: CoresBaralho.textoSecundario),
@@ -376,6 +380,7 @@ class _AreaDeAcao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (rodada.modo == ModoDeJogo.fodinha) return MesaDaFodinha(visao: visao, rodada: rodada, acoes: acoes);
     final revelacao = rodada.revelacao;
     if (revelacao != null) {
       return Column(
@@ -404,6 +409,7 @@ class _AreaDeAcao extends StatelessWidget {
             ModoDeJogo.duasVerdades => RevelacaoDaMentira(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.chutaAi => RevelacaoDosChutes(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.naMesmaOnda => RevelacaoDaOnda(visao: visao, rodada: rodada, revelacao: revelacao),
+            ModoDeJogo.fodinha => const SizedBox.shrink(),
             ModoDeJogo.batataQuente => RevelacaoDaBatata(visao: visao, revelacao: revelacao),
             ModoDeJogo.issoOuAquilo => RevelacaoDasEscolhas(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.quemSouEu => RevelacaoDoQuemSouEu(visao: visao, rodada: rodada, revelacao: revelacao),
@@ -419,6 +425,7 @@ class _AreaDeAcao extends StatelessWidget {
     }
 
     return switch (rodada.modo) {
+      ModoDeJogo.fodinha => MesaDaFodinha(visao: visao, rodada: rodada, acoes: acoes),
       ModoDeJogo.euNunca => _Respondendo(
           visao: visao,
           rodada: rodada,

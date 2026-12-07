@@ -168,6 +168,24 @@ app.MapPost("/api/salas/{codigo}/mico", (
     SalasEmMemoria salas, NotificadorTempoReal notificador) =>
     Agir(codigo, http, salas, notificador, (sala, token) => sala.VotarNoMico(token, requisicao.Opcao)));
 
+// Fodinha: cada um aposta e joga na sua vez; quem criou a sala dá as cartas da mão seguinte.
+app.MapPost("/api/salas/{codigo}/fodinha/aposta", (
+    string codigo, ApostaNaFodinha requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador,
+        (sala, token) => sala.ApostarNaFodinha(token, requisicao.Rodada, requisicao.Vazas)));
+
+app.MapPost("/api/salas/{codigo}/fodinha/carta", (
+    string codigo, CartaDaFodinha requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador,
+        (sala, token) => sala.JogarNaFodinha(token, requisicao.Rodada, requisicao.Carta)));
+
+app.MapPost("/api/salas/{codigo}/fodinha/proxima-mao", (
+    string codigo, AcaoNaRodada requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.SeguirNaFodinha(token, requisicao.Rodada)));
+
 // Batata quente: quem está com a batata falou e passa para o próximo.
 app.MapPost("/api/salas/{codigo}/batata", (
     string codigo, AcaoNaRodada requisicao, HttpRequest http,
@@ -375,6 +393,9 @@ public sealed record ReagirNaCarta(int Rodada, string Emoji);
 public sealed record EscolherFavorito(int Rodada, int Indice);
 public sealed record EscreverDuasVerdades(int Rodada, IReadOnlyList<string> Frases, int Mentira);
 public sealed record ResultadoDaMimica(int Rodada, int? Vencedor);
+public sealed record ApostaNaFodinha(int Rodada, int Vazas);
+/// <param name="Carta">A posição da carta na mão de quem joga.</param>
+public sealed record CartaDaFodinha(int Rodada, int Carta);
 public sealed record UsarCartaNaManga(int Rodada, CartaNaManga Carta, Guid? Alvo);
 
 public partial class Program;

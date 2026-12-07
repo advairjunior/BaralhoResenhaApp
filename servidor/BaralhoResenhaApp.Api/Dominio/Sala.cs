@@ -223,6 +223,12 @@ public sealed class Rodada
     /// <summary>Duas verdades e uma mentira: qual das três é a mentira. Segredo até a revelação.</summary>
     public int? Mentira { get; set; }
 
+    /// <summary>Fodinha: a partida inteira, que dura até sobrar um vivo.</summary>
+    public Fodinha? Fodinha { get; init; }
+
+    /// <summary>Fodinha na sala sem álcool: a prenda de cada vida perdida na mão que acabou.</summary>
+    public Dictionary<Guid, List<string>> PrendasDaMao { get; } = [];
+
     /// <summary>Na Mesma Onda: onde está o alvo na régua (0 a 100). Só a pessoa da vez vê.</summary>
     public int? Onda { get; init; }
 
@@ -448,6 +454,7 @@ public sealed partial class Sala
     {
         _jogadores.Remove(jogador);
         Rodada?.Respostas.Remove(jogador.Id);
+        TirarDaFodinha(jogador);
         if (jogador.Anfitriao && _jogadores.Count > 0)
             _jogadores[0].Anfitriao = true;
         RevelarSeTodosResponderam();
@@ -835,7 +842,11 @@ public sealed partial class Sala
             Impostor = impostor?.Id,
             ComABatata = carta.Modo == ModoDeJogo.BatataQuente ? sorteados[0].Id : null,
             EstouraEm = carta.Modo == ModoDeJogo.BatataQuente ? AcenderOPavio() : null,
-            Onda = carta.Modo == ModoDeJogo.NaMesmaOnda ? SortearOnda(_sorteio) : null
+            Onda = carta.Modo == ModoDeJogo.NaMesmaOnda ? SortearOnda(_sorteio) : null,
+            Fodinha = carta.Modo == ModoDeJogo.Fodinha
+                // Com um celular só online (os outros com a tela apagada), joga quem está na sala.
+                ? new Fodinha((naMesa.Count >= 2 ? naMesa : _jogadores).Select(j => j.Id), _sorteio)
+                : null
         };
         PresenteDaRodada();
         if (carta.Modo == ModoDeJogo.RegraRelampago)

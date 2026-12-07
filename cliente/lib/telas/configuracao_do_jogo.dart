@@ -6,6 +6,12 @@ import 'bebida.dart';
 import 'noites_prontas.dart';
 import 'visual.dart';
 
+/// Os jogos que entram na mistura. A Fodinha é uma partida inteira: só joga sozinha.
+final jogosDaMistura = [
+  for (final modo in ModoDeJogo.values)
+    if (modo != ModoDeJogo.fodinha) modo,
+];
+
 /// Nível, modos e Zona Segura. Quem criou a sala mexe; os outros só veem.
 class ConfiguracaoDoJogoEditor extends StatelessWidget {
   const ConfiguracaoDoJogoEditor({
@@ -53,7 +59,8 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
   }
 
   void _alternarModo(BuildContext context, ModoDeJogo modo, bool ligado) {
-    final modos = {...configuracao.modos};
+    // A Fodinha não mistura: ligar outro jogo troca a Fodinha por ele.
+    final modos = {...configuracao.modos}..remove(ModoDeJogo.fodinha);
     ligado ? modos.add(modo) : modos.remove(modo);
     if (modos.isEmpty) {
       avisar(context, 'Deixe pelo menos um modo ligado.');
@@ -179,6 +186,26 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
           ),
         ),
         const SizedBox(height: EspacoBaralho.base),
+        Text('🎯 Um jogo só', style: texto.titleMedium),
+        Text(
+          'Toque num jogo para a noite ser só dele. A ♠️ Fodinha é uma partida inteira e só joga assim.',
+          style: texto.bodyMedium?.copyWith(color: CoresBaralho.textoApagado),
+        ),
+        const SizedBox(height: EspacoBaralho.pequeno),
+        Wrap(
+          spacing: EspacoBaralho.pequeno,
+          runSpacing: EspacoBaralho.pequeno,
+          children: [
+            for (final modo in [ModoDeJogo.fodinha, ...jogosDaMistura])
+              ChoiceChip(
+                key: Key('so-${modo.name}'),
+                label: Text(paraOJeitoDaSala('${modo.emoji} ${modo.titulo}')),
+                selected: configuracao.modos.length == 1 && configuracao.modos.contains(modo),
+                onSelected: podeEditar ? (_) => aoMudar(configuracao.copiar(modos: {modo})) : null,
+              ),
+          ],
+        ),
+        const SizedBox(height: EspacoBaralho.base),
         Text('Jogos na mistura', style: texto.titleMedium),
         Text(
           paraOJeitoDaSala(
@@ -190,16 +217,16 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
         ),
         const SizedBox(height: EspacoBaralho.pequeno),
         _ResumoDaMistura(modos: configuracao.modos),
-        if (podeEditar && configuracao.modos.length < ModoDeJogo.values.length)
+        if (podeEditar && !jogosDaMistura.every(configuracao.modos.contains))
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
               key: const Key('ligar-todos'),
-              onPressed: () => aoMudar(configuracao.copiar(modos: ModoDeJogo.values.toSet())),
+              onPressed: () => aoMudar(configuracao.copiar(modos: jogosDaMistura.toSet())),
               child: const Text('🎲 Ligar todos os jogos'),
             ),
           ),
-        for (final modo in ModoDeJogo.values) ...[
+        for (final modo in jogosDaMistura) ...[
           SwitchListTile(
             key: Key('modo-${modo.name}'),
             contentPadding: EdgeInsets.zero,

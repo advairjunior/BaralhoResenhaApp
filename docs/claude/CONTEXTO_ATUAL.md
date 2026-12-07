@@ -52,7 +52,17 @@ Quem escreveu? (pergunta pessoal; cada um responde em segredo, uma resposta vai 
 no autor, até ele; errou, ponto; ninguém acertou, o autor escapa com carta na manga; 3+ pessoas) ·
 Na Mesma Onda (2026-12-07; régua entre dois lados, `mo-`; o servidor sorteia o alvo de 0 a 100 e só o
 celular da pessoa da vez recebe; a turma crava no ponteiro; a mais de 20 do alvo, ponto; ninguém a
-20, quem deu a pista leva junto; até 3, carta na manga).
+20, quem deu a pista leva junto; até 3, carta na manga) ·
+Fodinha (2026-12-07; regras em `Dominio/Fodinha.cs`, a sala em `Sala.Fodinha.cs`, uma carta `fo-001`):
+a carta é a partida inteira e só sai quando é o único jogo (não entra no padrão nem na Noite das
+brincadeiras; tem a noite pronta "Noite de Fodinha"). Do jeito da turma: baralho de 40, manilha da
+virada (entre manilhas, paus > copas > espadas > ouros), empate mela e leva a maior que sobrou
+(melou tudo, ninguém leva e quem abriu abre de novo), o pé não fecha a conta, 3 vidas, mãos de 1 até 6
+cartas subindo e descendo, a de 1 carta na testa. Errou a aposta, perde a diferença em vidas (escolha
+nossa: o dono não disse se é 1 ou a diferença), e cada vida é gole de verdade na hora (prenda na sala
+sem álcool). Quem criou a sala dá as cartas; o fim não passa sozinho. Quem sai da sala no meio da mão
+sai da partida e a mão é dada de novo.
+"🎯 Um jogo só" na configuração (2026-12-07): um toque deixa a noite só com aquele jogo.
 
 ## Regras de produto já decididas
 

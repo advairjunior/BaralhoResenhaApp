@@ -88,7 +88,13 @@ public enum ModoDeJogo
     /// está o alvo (0 a 100) e dá uma pista em voz alta; a turma arrasta o ponteiro em
     /// segredo. Quem ficou longe do alvo leva ponto.
     /// </summary>
-    NaMesmaOnda
+    NaMesmaOnda,
+
+    /// <summary>
+    /// Fodinha: o jogo de cartas de vazas, com manilha da virada e 3 vidas. É uma partida
+    /// inteira, então só sai quando é o único jogo escolhido.
+    /// </summary>
+    Fodinha
 }
 
 /// <summary>

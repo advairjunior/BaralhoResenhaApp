@@ -1,4 +1,4 @@
-enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda }
+enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda, fodinha }
 
 enum NivelDaCarta { leve, resenha, picante, original }
 
@@ -405,6 +405,119 @@ class FraseRevelada {
   final String? autor;
 }
 
+enum FaseDaFodinha { apostando, jogando, fimDaMao, fim }
+
+class CartaNaMesa {
+  const CartaNaMesa(this.jogadorId, this.carta);
+
+  factory CartaNaMesa.deJson(Map<String, dynamic> json) =>
+      CartaNaMesa(json['jogadorId'] as String, json['carta'] as String);
+
+  final String jogadorId;
+
+  /// Como "7♥".
+  final String carta;
+}
+
+/// 🃏 Fodinha: o que este celular enxerga da partida. A mão dos outros nunca vem; na
+/// mão de 1 carta (na testa) é o contrário: vem a dos outros e não a minha.
+class Fodinha {
+  const Fodinha({
+    required this.fase,
+    required this.mao,
+    required this.cartasNaMao,
+    required this.vira,
+    required this.manilha,
+    required this.distribuidor,
+    required this.ordem,
+    required this.vez,
+    required this.apostaProibida,
+    required this.minhaMao,
+    required this.cartasComigo,
+    required this.naTesta,
+    required this.apostas,
+    required this.vazas,
+    required this.vidas,
+    required this.mesa,
+    required this.ultimaVaza,
+    required this.vencedorDaUltimaVaza,
+    required this.perdas,
+    required this.prendas,
+    required this.vencedores,
+  });
+
+  factory Fodinha.deJson(Map<String, dynamic> json) {
+    Map<String, int> numeros(String chave) => {
+          for (final MapEntry(:key, :value) in ((json[chave] as Map?) ?? const {}).entries) key as String: value as int,
+        };
+    final ultima = json['ultimaVaza'] as Map<String, dynamic>?;
+    return Fodinha(
+      fase: _enum(FaseDaFodinha.values, json['fase']),
+      mao: json['mao'] as int,
+      cartasNaMao: json['cartasNaMao'] as int,
+      vira: json['vira'] as String,
+      manilha: json['manilha'] as String,
+      distribuidor: json['distribuidor'] as String,
+      ordem: List<String>.from(json['ordem'] as List),
+      vez: json['vez'] as String?,
+      apostaProibida: json['apostaProibida'] as int?,
+      minhaMao: List<String>.from((json['minhaMao'] as List?) ?? const []),
+      cartasComigo: json['cartasComigo'] as int? ?? 0,
+      naTesta: Map<String, String>.from((json['naTesta'] as Map?) ?? const {}),
+      apostas: numeros('apostas'),
+      vazas: numeros('vazas'),
+      vidas: numeros('vidas'),
+      mesa: [
+        for (final carta in (json['mesa'] as List?) ?? const []) CartaNaMesa.deJson(carta as Map<String, dynamic>),
+      ],
+      ultimaVaza: [
+        for (final carta in (ultima?['cartas'] as List?) ?? const []) CartaNaMesa.deJson(carta as Map<String, dynamic>),
+      ],
+      vencedorDaUltimaVaza: ultima?['vencedor'] as String?,
+      perdas: numeros('perdas'),
+      prendas: {
+        for (final MapEntry(:key, :value) in ((json['prendas'] as Map?) ?? const {}).entries)
+          key as String: List<String>.from(value as List),
+      },
+      vencedores: List<String>.from((json['vencedores'] as List?) ?? const []),
+    );
+  }
+
+  final FaseDaFodinha fase;
+
+  /// Quantas mãos já foram dadas nesta partida.
+  final int mao;
+  final int cartasNaMao;
+  final String vira;
+  final String manilha;
+  final String distribuidor;
+
+  /// Quem joga esta mão: começa à esquerda de quem deu; quem deu é o pé.
+  final List<String> ordem;
+  final String? vez;
+
+  /// O que o pé não pode apostar, para a conta não fechar.
+  final int? apostaProibida;
+  final List<String> minhaMao;
+  final int cartasComigo;
+  final Map<String, String> naTesta;
+  final Map<String, int> apostas;
+  final Map<String, int> vazas;
+  final Map<String, int> vidas;
+  final List<CartaNaMesa> mesa;
+  final List<CartaNaMesa> ultimaVaza;
+
+  /// Quem levou a última vaza; nulo quando melou tudo.
+  final String? vencedorDaUltimaVaza;
+
+  /// Quantas vidas cada um perdeu na mão que acabou.
+  final Map<String, int> perdas;
+  final Map<String, List<String>> prendas;
+  final List<String> vencedores;
+
+  bool get naTestaAgora => cartasNaMao == 1 && (fase == FaseDaFodinha.apostando || fase == FaseDaFodinha.jogando);
+}
+
 /// Imagem e Ação: quem faz a mímica e quem adivinha (o mímico está junto).
 class TimeDaMimica {
   const TimeDaMimica({required this.mimico, required this.jogadores});
@@ -469,6 +582,7 @@ class Rodada {
     this.proibidas = const [],
     this.fraseEmJogo,
     this.meuAlvo,
+    this.fodinha,
   });
 
   factory Rodada.deJson(Map<String, dynamic> json) => Rodada(
@@ -536,6 +650,7 @@ class Rodada {
         proibidas: List<String>.from((json['proibidas'] as List?) ?? const []),
         fraseEmJogo: json['fraseEmJogo'] as int?,
         meuAlvo: json['meuAlvo'] as int?,
+        fodinha: json['fodinha'] == null ? null : Fodinha.deJson(json['fodinha'] as Map<String, dynamic>),
       );
 
   final int numero;
@@ -664,6 +779,9 @@ class Rodada {
 
   /// Na Mesma Onda: onde está o alvo na régua (0 a 100). Só chega no celular de quem dá a pista.
   final int? meuAlvo;
+
+  /// Fodinha: a partida, do jeito que este celular enxerga.
+  final Fodinha? fodinha;
 }
 
 class Momento {

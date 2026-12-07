@@ -24,6 +24,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.quemSouEu => 'Quem sou eu?',
         ModoDeJogo.palavraProibida => 'Palavra proibida',
         ModoDeJogo.naMesmaOnda => 'Na Mesma Onda',
+        ModoDeJogo.fodinha => 'Fodinha',
         ModoDeJogo.quemEscreveu => 'Quem escreveu?',
       };
 
@@ -48,6 +49,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.palavraProibida => '🚫',
         ModoDeJogo.quemEscreveu => '🖊️',
         ModoDeJogo.naMesmaOnda => '📡',
+        ModoDeJogo.fodinha => '♠️',
       };
 
   String get explicacao => switch (this) {
@@ -73,6 +75,8 @@ extension VisualDoModo on ModoDeJogo {
             'sem saber de quem é: quem escreveu distribui goles. Precisa de 3 pessoas.',
         ModoDeJogo.duasVerdades => 'A pessoa da vez escreve três frases sobre si, uma delas mentira. A turma vota '
             'em segredo: quem errar leva ponto; se ninguém acertar, ela distribui goles. Precisa de 3 pessoas.',
+        ModoDeJogo.fodinha => 'O jogo de cartas de vazas: cada um aposta quantas vai fazer e quem errar perde vida. '
+            'Manilha da virada, 3 vidas, a mão de 1 carta vai na testa. É uma partida inteira: só joga sozinha.',
         ModoDeJogo.naMesmaOnda => 'Uma régua entre dois lados ("comida ruim ↔ comida boa"). Só a pessoa da vez vê '
             'o alvo e dá uma pista; a turma arrasta o ponteiro em segredo. Longe do alvo, leva ponto.',
         ModoDeJogo.chutaAi => 'Uma pergunta com resposta em número ("quantos degraus tem o Cristo?") e cada um '
@@ -110,6 +114,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.palavraProibida => CoresBaralho.palavraProibida,
         ModoDeJogo.quemEscreveu => CoresBaralho.quemEscreveu,
         ModoDeJogo.naMesmaOnda => CoresBaralho.onda,
+        ModoDeJogo.fodinha => CoresBaralho.fodinha,
       };
 }
 

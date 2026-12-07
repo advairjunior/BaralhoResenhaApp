@@ -110,6 +110,18 @@ const noitesProntas = [
     ),
   ),
   NoitePronta(
+    chave: 'fodinha',
+    emoji: '♠️',
+    titulo: 'Noite de Fodinha',
+    descricao: 'Só Fodinha: manilha da virada, 3 vidas e cada vida perdida é um gole.',
+    configuracao: ConfiguracaoDoJogo(
+      nivel: NivelDaCarta.resenha,
+      modos: {ModoDeJogo.fodinha},
+      zonaSegura: true,
+      passarSozinho: false,
+    ),
+  ),
+  NoitePronta(
     chave: 'zoeira',
     emoji: '😂',
     titulo: 'Só zoeira',
