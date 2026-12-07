@@ -156,8 +156,8 @@ public sealed class BaralhoTestes
         Assert.All(Enum.GetValues<ModoDeJogo>().Where(m => m != ModoDeJogo.MaisProvavel),
             m => Assert.True(Parte(ModoDeJogo.MaisProvavel) > Parte(m), $"{m} saiu mais que a votação"));
         // Beba se cedeu espaço para votação, desafios, mímica e os jogos novos, mas segue na mesa
-        // (uns 5%; cada jogo novo dilui um pouco).
-        Assert.True(Parte(ModoDeJogo.BebaSe) > 0.04);
+        // (uns 4%; cada jogo novo dilui um pouco).
+        Assert.True(Parte(ModoDeJogo.BebaSe) > 0.03);
     }
 
     [Fact]

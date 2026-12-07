@@ -223,6 +223,9 @@ public sealed class Rodada
     /// <summary>Duas verdades e uma mentira: qual das três é a mentira. Segredo até a revelação.</summary>
     public int? Mentira { get; set; }
 
+    /// <summary>Stop: a letra, as categorias e as respostas de cada um.</summary>
+    public RodadaDoStop? Stop { get; init; }
+
     /// <summary>Fodinha: a partida inteira, que dura até sobrar um vivo.</summary>
     public Fodinha? Fodinha { get; init; }
 
@@ -843,6 +846,9 @@ public sealed partial class Sala
             ComABatata = carta.Modo == ModoDeJogo.BatataQuente ? sorteados[0].Id : null,
             EstouraEm = carta.Modo == ModoDeJogo.BatataQuente ? AcenderOPavio() : null,
             Onda = carta.Modo == ModoDeJogo.NaMesmaOnda ? SortearOnda(_sorteio) : null,
+            Stop = carta.Modo == ModoDeJogo.Stop
+                ? new RodadaDoStop(RodadaDoStop.SortearLetra(_sorteio), RodadaDoStop.Categorias(carta.Texto))
+                : null,
             Fodinha = carta.Modo == ModoDeJogo.Fodinha
                 // Com um celular só online (os outros com a tela apagada), joga quem está na sala.
                 ? new Fodinha((naMesa.Count >= 2 ? naMesa : _jogadores).Select(j => j.Id), _sorteio)

@@ -95,6 +95,8 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
         [ModoDeJogo.QuemEscreveu] = 1,
         // Uma pista e um arrasto: rápido, mas a pessoa da vez precisa pensar na pista.
         [ModoDeJogo.NaMesmaOnda] = 1,
+        // Escrever cinco respostas e conferir: uns dois minutos, como o Termine a frase.
+        [ModoDeJogo.Stop] = 1,
     };
 
     /// <summary>
@@ -131,6 +133,8 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
             // Com três, dois inocentes e um impostor: o primeiro voto já entrega.
             .Where(modo => modo != ModoDeJogo.Impostor || quantidadeDeJogadores >= 4)
             .Where(modo => modo != ModoDeJogo.RegraRelampago || !regraEmAndamento)
+            // Stop sozinho não tem com quem repetir resposta.
+            .Where(modo => modo != ModoDeJogo.Stop || quantidadeDeJogadores >= 2)
             // A Fodinha é uma partida inteira: só sai quando é o único jogo, e com pelo menos 2.
             .Where(modo => modo != ModoDeJogo.Fodinha ||
                 configuracao.Modos.Distinct().Count() == 1 && quantidadeDeJogadores >= 2)

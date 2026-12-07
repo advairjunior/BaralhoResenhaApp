@@ -20,7 +20,7 @@ async function api(metodo, rota, token, corpo, bytes) {
 }
 await espera(2500);
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda', 'fodinha'];
+const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda', 'fodinha', 'stop'];
 
 const pagina = async () => {
   const p = await b.newPage();
@@ -209,6 +209,46 @@ await rolar(p, 650);
 await foto(p, 'onda');
 await p.close();
 
+// Stop: o grito no celular de quem ainda escreve e a conferência com o "não vale".
+// Respostas de verdade para a carta st-001 (Nome · Fruta · Cidade · Animal · Profissão).
+const PALAVRAS = {
+  A: ['Ana', 'Abacaxi', 'Aracaju', 'Abelha', 'Advogado', 'Arthur'],
+  B: ['Bruno', 'Banana', 'Belém', 'Baleia', 'Bombeiro', 'Bianca'],
+  C: ['Carla', 'Caju', 'Curitiba', 'Cavalo', 'Cozinheiro', 'Camila'],
+  M: ['Marina', 'Manga', 'Manaus', 'Macaco', 'Médico', 'Mateus'],
+  P: ['Paulo', 'Pera', 'Porto Alegre', 'Pato', 'Professor', 'Paula'],
+  R: ['Rafael', 'Romã', 'Recife', 'Rato', 'Repórter', 'Renata'],
+  S: ['Sofia', 'Siriguela', 'Salvador', 'Sapo', 'Sapateiro', 'Samuel'],
+  T: ['Tiago', 'Tangerina', 'Teresina', 'Tatu', 'Taxista', 'Tânia'],
+  L: ['Lucas', 'Limão', 'Londrina', 'Leão', 'Locutor', 'Larissa'],
+  G: ['Gabriel', 'Goiaba', 'Goiânia', 'Gato', 'Garçom', 'Gustavo'],
+};
+s = await novaSala();
+await api('PUT', `${s.sala}/configuracao`, s.turma.Advair, { nivel: 'Leve', modos: ['Stop'], zonaSegura: true, passarSozinho: false });
+v = await api('POST', `${s.sala}/comecar`, s.turma.Advair);
+for (let i = 0; i < 400 && !(v.rodada.cartaId === 'st-001' && PALAVRAS[v.rodada.stop.letra]); i++)
+  v = await api('POST', `${s.sala}/proxima`, s.turma.Advair, { rodada: v.rodada.numero });
+const [nome, fruta, cidade, animal, profissao, outroNome] = PALAVRAS[v.rodada.stop.letra];
+const escrever = (quem, respostas, stop = false) =>
+  api('POST', `${s.sala}/stop/respostas`, s.turma[quem], { rodada: v.rodada.numero, respostas, stop });
+await escrever('Bruna', [outroNome, fruta, '', '', '']);
+await escrever('Júlia', [nome, fruta, cidade, '', profissao]);
+await escrever('Advair', [outroNome, 'Uva', cidade, animal, '']);
+p = await abrir(s, 'Bruna');
+await escrever('Caio', [nome, fruta, cidade, animal, profissao], true);
+await espera(1500);
+await rolar(p, 1080);
+await foto(p, 'stop');
+await p.close();
+await espera(10000);
+await api('POST', `${s.sala}/stop/conferir`, s.turma.Advair, { rodada: v.rodada.numero });
+for (const quem of ['Júlia', 'Caio'])
+  await api('POST', `${s.sala}/stop/nao-vale`, s.turma[quem], { rodada: v.rodada.numero, jogadorId: s.ids.Advair, categoria: 3 });
+p = await abrir(s, 'Bruna');
+await rolar(p, 1250);
+await foto(p, 'stop-conferencia');
+await p.close();
+
 // Fodinha: a mão de 1 carta (na testa) e uma mão de 2 cartas, na vez de alguém jogar.
 s = await novaSala();
 v = await comecar(s, { nivel: 'Resenha', modos: ['Fodinha'], passarSozinho: false });
@@ -392,7 +432,7 @@ v = await comecar(s, { nivel: 'Resenha', modos: ['EuNunca'], passarSozinho: fals
 p = await abrir(s, 'Advair');
 const MODOS = ['EuNunca', 'MaisProvavel', 'BebaSe', 'Tribunal', 'Elogios', 'Correio', 'ImagemEAcao', 'Jurados', 'Musica',
   'Impostor', 'TermineAFrase', 'DuasVerdades', 'ChutaAi', 'BatataQuente', 'IssoOuAquilo', 'QuemSouEu', 'PalavraProibida',
-  'QuemEscreveu', 'NaMesmaOnda', 'Fodinha', 'RegraRelampago'];
+  'QuemEscreveu', 'NaMesmaOnda', 'Fodinha', 'Stop', 'RegraRelampago'];
 const enxerga = (r, eu) => (!['Correio', 'QuemSouEu'].includes(r.modo) || r.alvo !== eu) &&
   (r.times.length === 0 || r.times.some((t) => t.mimico === eu)) && !r.souImpostor && r.duelistas.length === 0 && !r.goles;
 for (const modo of MODOS) {

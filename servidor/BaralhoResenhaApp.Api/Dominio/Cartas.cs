@@ -94,7 +94,13 @@ public enum ModoDeJogo
     /// Fodinha: o jogo de cartas de vazas, com manilha da virada e 3 vidas. É uma partida
     /// inteira, então só sai quando é o único jogo escolhido.
     /// </summary>
-    Fodinha
+    Fodinha,
+
+    /// <summary>
+    /// Stop (adedanha): a carta traz as categorias e a sala sorteia a letra. Cada um
+    /// preenche no celular; quem termina grita "Stop!". Quem faz menos pontos leva.
+    /// </summary>
+    Stop
 }
 
 /// <summary>
@@ -255,6 +261,7 @@ public sealed record ConfiguracaoDoJogo(
             ModoDeJogo.Tribunal, ModoDeJogo.Elogios, ModoDeJogo.ImagemEAcao, ModoDeJogo.Jurados,
             ModoDeJogo.Musica, ModoDeJogo.Impostor, ModoDeJogo.TermineAFrase, ModoDeJogo.DuasVerdades,
             ModoDeJogo.ChutaAi, ModoDeJogo.BatataQuente, ModoDeJogo.IssoOuAquilo,
-            ModoDeJogo.QuemSouEu, ModoDeJogo.PalavraProibida, ModoDeJogo.QuemEscreveu, ModoDeJogo.NaMesmaOnda],
+            ModoDeJogo.QuemSouEu, ModoDeJogo.PalavraProibida, ModoDeJogo.QuemEscreveu, ModoDeJogo.NaMesmaOnda,
+            ModoDeJogo.Stop],
         ZonaSegura: true);
 }

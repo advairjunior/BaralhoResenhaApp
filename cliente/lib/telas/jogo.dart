@@ -21,6 +21,7 @@ import 'duas_verdades.dart';
 import 'chuta_ai.dart';
 import 'fodinha.dart';
 import 'na_mesma_onda.dart';
+import 'stop.dart';
 import 'batata_quente.dart';
 import 'configuracao_do_jogo.dart';
 import 'momentos.dart';
@@ -410,6 +411,7 @@ class _AreaDeAcao extends StatelessWidget {
             ModoDeJogo.chutaAi => RevelacaoDosChutes(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.naMesmaOnda => RevelacaoDaOnda(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.fodinha => const SizedBox.shrink(),
+            ModoDeJogo.stop => MesaDoStop(visao: visao, rodada: rodada, acoes: acoes),
             ModoDeJogo.batataQuente => RevelacaoDaBatata(visao: visao, revelacao: revelacao),
             ModoDeJogo.issoOuAquilo => RevelacaoDasEscolhas(visao: visao, rodada: rodada, revelacao: revelacao),
             ModoDeJogo.quemSouEu => RevelacaoDoQuemSouEu(visao: visao, rodada: rodada, revelacao: revelacao),
@@ -426,6 +428,7 @@ class _AreaDeAcao extends StatelessWidget {
 
     return switch (rodada.modo) {
       ModoDeJogo.fodinha => MesaDaFodinha(visao: visao, rodada: rodada, acoes: acoes),
+      ModoDeJogo.stop => MesaDoStop(visao: visao, rodada: rodada, acoes: acoes),
       ModoDeJogo.euNunca => _Respondendo(
           visao: visao,
           rodada: rodada,

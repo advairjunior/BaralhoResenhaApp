@@ -102,6 +102,7 @@ const noitesProntas = [
         ModoDeJogo.palavraProibida,
         ModoDeJogo.quemEscreveu,
         ModoDeJogo.naMesmaOnda,
+        ModoDeJogo.stop,
       },
       zonaSegura: true,
       // Prenda a cada 3 pontos: a graça é pagar, mas sem virar só prenda.

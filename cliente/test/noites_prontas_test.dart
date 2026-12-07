@@ -24,7 +24,7 @@ void main() {
         'modos': [
           'MaisProvavel', 'RegraRelampago', 'Tribunal', 'Elogios', 'Correio', 'ImagemEAcao', 'Jurados', 'Musica',
           'Impostor', 'TermineAFrase', 'DuasVerdades', 'ChutaAi', 'BatataQuente', 'IssoOuAquilo', 'QuemSouEu', 'PalavraProibida', 'QuemEscreveu',
-          'NaMesmaOnda',
+          'NaMesmaOnda', 'Stop',
         ],
         'zonaSegura': true,
         'esquentar': false,

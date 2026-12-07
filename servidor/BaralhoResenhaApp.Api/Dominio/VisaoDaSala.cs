@@ -58,7 +58,34 @@ public sealed record RodadaVisivel(
     IReadOnlyList<string> Proibidas,
     int? FraseEmJogo,
     int? MeuAlvo,
-    FodinhaVisivel? Fodinha);
+    FodinhaVisivel? Fodinha,
+    StopVisivel? Stop);
+
+/// <summary>
+/// O que um celular enxerga do Stop: enquanto escrevem, só as próprias respostas e quem
+/// já está escrevendo; na conferência, as de todo mundo, com os pontos.
+/// </summary>
+/// <param name="RestamSegundos">Depois do grito, quanto falta para fechar a palavra.</param>
+public sealed record StopVisivel(
+    string Letra,
+    IReadOnlyList<string> Categorias,
+    FaseDoStop Fase,
+    Guid? GritouStop,
+    double? RestamSegundos,
+    IReadOnlyList<string> MinhasRespostas,
+    IReadOnlyList<Guid> Escrevendo,
+    IReadOnlyList<RespostasNoStop> Respostas);
+
+public sealed record RespostasNoStop(Guid JogadorId, IReadOnlyList<RespostaDoStop> Respostas, int Pontos)
+{
+    internal static IReadOnlyList<RespostasNoStop> Montar(RodadaDoStop stop) =>
+        stop.Participantes
+            .Select(id => new RespostasNoStop(
+                id,
+                Enumerable.Range(0, stop.CategoriasDaCarta.Count).Select(c => stop.Avaliar(id, c)).ToList(),
+                stop.Pontos(id)))
+            .ToList();
+}
 
 /// <summary>
 /// O que um celular enxerga da Fodinha: a própria mão e nunca a dos outros. Na mão de
@@ -224,7 +251,19 @@ public sealed record VisaoDaSala(
                     rodada.FraseEmJogo,
                     // Na Mesma Onda: o alvo é segredo de quem dá a pista; a turma vê na revelação.
                     rodada.Alvo == eu.Id ? rodada.Onda : null,
-                    rodada.Fodinha is { } fodinha ? FodinhaVisivel.Montar(fodinha, rodada, eu.Id) : null),
+                    rodada.Fodinha is { } fodinha ? FodinhaVisivel.Montar(fodinha, rodada, eu.Id) : null,
+                    rodada.Stop is { } stop
+                        ? new StopVisivel(
+                            stop.Letra.ToString(),
+                            stop.CategoriasDaCarta,
+                            stop.Fase,
+                            stop.GritouStop,
+                            sala.RestanteDoStop(stop),
+                            [.. stop.Respostas.GetValueOrDefault(eu.Id) ?? stop.CategoriasDaCarta.Select(_ => "").ToArray()],
+                            stop.Participantes,
+                            // As respostas dos outros só aparecem depois do tempo.
+                            stop.Fase == FaseDoStop.Conferindo ? RespostasNoStop.Montar(stop) : [])
+                        : null),
             sala.Regra is { } regra ? regra with { PodemVacilar = sala.QuemPodeVacilar(regra) } : null,
             sala.Momentos.Select(m => new MomentoVisivel(
                 m.Id, m.JogadorId, m.NomeDoJogador, m.Rodada, m.Texto, Endereco(m.Foto))).ToList(),

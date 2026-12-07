@@ -123,6 +123,13 @@ ComoJoga comoJoga(Rodada rodada) {
         'Quem chutou mais longe leva 1 ponto. Quem chegou mais perto distribui goles. '
             'Acertou na mosca? Ganha uma carta na manga.',
       ]),
+    Rodada(modo: ModoDeJogo.stop) => ('stop', ModoDeJogo.stop.titulo, [
+        'A carta traz as categorias e o app sorteia a letra. Cada um preenche no próprio celular.',
+        'Completou tudo com a letra? Toque em ✋ STOP!: os outros têm 10 segundos para fechar a palavra.',
+        'Na conferência aparecem as respostas de todo mundo. Sozinha vale 10, repetida 5, vazia ou fora da letra 0.',
+        'Achou que a do outro não vale? Toque em "não vale": se a maioria concordar, ela zera.',
+        'Quem criou a sala fecha a conta: quem fez menos pontos leva, e quem fez mais ganha uma carta na manga.',
+      ]),
     Rodada(modo: ModoDeJogo.fodinha) => ('fodinha', ModoDeJogo.fodinha.titulo, [
         'Baralho de 40 cartas (sem 8, 9 e 10), na ordem do truco: 3, 2, A, K, J, Q, 7, 6, 5, 4. O naipe não importa.',
         'A cada mão vira-se uma carta: a manilha é a seguinte a ela e ganha de tudo. Entre manilhas, '

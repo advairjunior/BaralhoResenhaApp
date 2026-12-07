@@ -152,6 +152,38 @@ public sealed class SalasApiTestes(WebApplicationFactory<Program> fabrica)
     }
 
     [Fact]
+    public async Task NoStopORascunhoFicaGuardadoEOGritoAbreOTempoSemMostrarAsRespostasDosOutros()
+    {
+        var ana = await CriarSala("Ana");
+        var bia = await Entrar(ana.Codigo, "Bia");
+        var sala = $"/api/salas/{ana.Codigo}";
+        await Enviar(HttpMethod.Put, $"{sala}/configuracao", ana.Token,
+            new { nivel = "Leve", modos = new[] { "Stop" }, zonaSegura = true, passarSozinho = false });
+        await Enviar(HttpMethod.Post, $"{sala}/comecar", ana.Token);
+        var rodada = (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada");
+        var numero = rodada.GetProperty("numero").GetInt32();
+        var stop = rodada.GetProperty("stop");
+        var letra = stop.GetProperty("letra").GetString();
+        var categorias = stop.GetProperty("categorias").GetArrayLength();
+        var cheias = Enumerable.Range(0, categorias).Select(i => $"{letra}{i}").ToArray();
+
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/stop/respostas", bia.Token,
+            new { rodada = numero, respostas = Enumerable.Repeat("", categorias).Prepend("Rascunho").Take(categorias), stop = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Enviar(HttpMethod.Post, $"{sala}/stop/fechar", ana.Token,
+            new { rodada = numero })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/stop/respostas", ana.Token,
+            new { rodada = numero, respostas = cheias, stop = true })).StatusCode);
+
+        var daBia = (await Visao(ana.Codigo, bia.Token)).GetProperty("rodada").GetProperty("stop");
+        Assert.Equal("Rascunho", daBia.GetProperty("minhasRespostas")[0].GetString());
+        Assert.True(daBia.GetProperty("restamSegundos").GetDouble() > 5);
+        Assert.Equal(0, daBia.GetProperty("respostas").GetArrayLength());
+        await Enviar(HttpMethod.Post, $"{sala}/stop/conferir", bia.Token, new { rodada = numero });
+        Assert.Equal("Escrevendo",
+            (await Visao(ana.Codigo, bia.Token)).GetProperty("rodada").GetProperty("stop").GetProperty("fase").GetString());
+    }
+
+    [Fact]
     public async Task SoQuemEstaComABatataPassaEOPavioNaoVaiParaOCelular()
     {
         var ana = await CriarSala("Ana");

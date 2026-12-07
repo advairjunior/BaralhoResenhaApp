@@ -32,6 +32,10 @@ abstract interface class AcoesDaSala {
   Future<void> escolherFavorito(int indice);
   Future<void> escreverDuasVerdades(List<String> frases, int mentira);
   Future<void> passarABatata();
+  Future<void> escreverNoStop(List<String> respostas, {bool gritar = false});
+  Future<void> conferirStop();
+  Future<void> naoValeNoStop(String jogadorId, int categoria);
+  Future<void> fecharStop();
   Future<void> apostarNaFodinha(int vazas);
   Future<void> jogarNaFodinha(int carta);
   Future<void> proximaMaoDaFodinha();
@@ -270,6 +274,20 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
 
   @override
   Future<void> passarABatata() => _agir((token) => widget.api.passarABatata(_codigo, token, _rodada));
+
+  @override
+  Future<void> escreverNoStop(List<String> respostas, {bool gritar = false}) =>
+      _agir((token) => widget.api.escreverNoStop(_codigo, token, _rodada, respostas, stop: gritar));
+
+  @override
+  Future<void> conferirStop() => _agir((token) => widget.api.conferirStop(_codigo, token, _rodada));
+
+  @override
+  Future<void> naoValeNoStop(String jogadorId, int categoria) =>
+      _agir((token) => widget.api.naoValeNoStop(_codigo, token, _rodada, jogadorId, categoria));
+
+  @override
+  Future<void> fecharStop() => _agir((token) => widget.api.fecharStop(_codigo, token, _rodada));
 
   @override
   Future<void> apostarNaFodinha(int vazas) =>

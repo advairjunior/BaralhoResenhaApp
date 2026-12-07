@@ -1,4 +1,4 @@
-enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda, fodinha }
+enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda, fodinha, stop }
 
 enum NivelDaCarta { leve, resenha, picante, original }
 
@@ -405,6 +405,91 @@ class FraseRevelada {
   final String? autor;
 }
 
+enum FaseDoStop { escrevendo, conferindo }
+
+class RespostaDoStop {
+  const RespostaDoStop({
+    required this.texto,
+    required this.pontos,
+    required this.foraDaLetra,
+    required this.repetida,
+    required this.anulada,
+    required this.contestaram,
+  });
+
+  factory RespostaDoStop.deJson(Map<String, dynamic> json) => RespostaDoStop(
+        texto: json['texto'] as String,
+        pontos: json['pontos'] as int,
+        foraDaLetra: json['foraDaLetra'] as bool? ?? false,
+        repetida: json['repetida'] as bool? ?? false,
+        anulada: json['anulada'] as bool? ?? false,
+        contestaram: List<String>.from((json['contestaram'] as List?) ?? const []),
+      );
+
+  final String texto;
+  final int pontos;
+  final bool foraDaLetra;
+  final bool repetida;
+  final bool anulada;
+
+  /// Quem tocou em "não vale".
+  final List<String> contestaram;
+}
+
+class RespostasNoStop {
+  const RespostasNoStop(this.jogadorId, this.respostas, this.pontos);
+
+  factory RespostasNoStop.deJson(Map<String, dynamic> json) => RespostasNoStop(
+        json['jogadorId'] as String,
+        [for (final r in json['respostas'] as List) RespostaDoStop.deJson(r as Map<String, dynamic>)],
+        json['pontos'] as int,
+      );
+
+  final String jogadorId;
+  final List<RespostaDoStop> respostas;
+  final int pontos;
+}
+
+/// ✋ Stop: enquanto escrevem, só as minhas respostas; na conferência, as de todo mundo.
+class Stop {
+  const Stop({
+    required this.letra,
+    required this.categorias,
+    required this.fase,
+    required this.gritouStop,
+    required this.restamSegundos,
+    required this.minhasRespostas,
+    required this.escrevendo,
+    required this.respostas,
+  });
+
+  factory Stop.deJson(Map<String, dynamic> json) => Stop(
+        letra: json['letra'] as String,
+        categorias: List<String>.from(json['categorias'] as List),
+        fase: _enum(FaseDoStop.values, json['fase']),
+        gritouStop: json['gritouStop'] as String?,
+        restamSegundos: (json['restamSegundos'] as num?)?.toDouble(),
+        minhasRespostas: List<String>.from((json['minhasRespostas'] as List?) ?? const []),
+        escrevendo: List<String>.from((json['escrevendo'] as List?) ?? const []),
+        respostas: [
+          for (final r in (json['respostas'] as List?) ?? const []) RespostasNoStop.deJson(r as Map<String, dynamic>),
+        ],
+      );
+
+  final String letra;
+  final List<String> categorias;
+  final FaseDoStop fase;
+  final String? gritouStop;
+
+  /// Depois do grito, quanto falta para fechar a palavra.
+  final double? restamSegundos;
+  final List<String> minhasRespostas;
+
+  /// Quem já escreveu alguma coisa.
+  final List<String> escrevendo;
+  final List<RespostasNoStop> respostas;
+}
+
 enum FaseDaFodinha { apostando, jogando, fimDaMao, fim }
 
 class CartaNaMesa {
@@ -583,6 +668,7 @@ class Rodada {
     this.fraseEmJogo,
     this.meuAlvo,
     this.fodinha,
+    this.stop,
   });
 
   factory Rodada.deJson(Map<String, dynamic> json) => Rodada(
@@ -651,6 +737,7 @@ class Rodada {
         fraseEmJogo: json['fraseEmJogo'] as int?,
         meuAlvo: json['meuAlvo'] as int?,
         fodinha: json['fodinha'] == null ? null : Fodinha.deJson(json['fodinha'] as Map<String, dynamic>),
+        stop: json['stop'] == null ? null : Stop.deJson(json['stop'] as Map<String, dynamic>),
       );
 
   final int numero;
@@ -782,6 +869,9 @@ class Rodada {
 
   /// Fodinha: a partida, do jeito que este celular enxerga.
   final Fodinha? fodinha;
+
+  /// Stop: a letra, as categorias e as respostas que este celular pode ver.
+  final Stop? stop;
 }
 
 class Momento {

@@ -186,6 +186,34 @@ app.MapPost("/api/salas/{codigo}/fodinha/proxima-mao", (
     SalasEmMemoria salas, NotificadorTempoReal notificador) =>
     Agir(codigo, http, salas, notificador, (sala, token) => sala.SeguirNaFodinha(token, requisicao.Rodada)));
 
+// Stop: o rascunho é guardado sem avisar a turma; o grito avisa todo mundo.
+app.MapPost("/api/salas/{codigo}/stop/respostas", (
+    string codigo, RespostasDoStop requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+{
+    var sala = salas.Obter(codigo);
+    var token = Token(http);
+    if (sala.EscreverNoStop(token, requisicao.Rodada, requisicao.Respostas ?? [], requisicao.Stop))
+        notificador.Publicar(sala.Codigo);
+    return Results.Ok(sala.Visao(token));
+});
+
+app.MapPost("/api/salas/{codigo}/stop/conferir", (
+    string codigo, AcaoNaRodada requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.ConferirStop(token, requisicao.Rodada)));
+
+app.MapPost("/api/salas/{codigo}/stop/nao-vale", (
+    string codigo, NaoValeNoStop requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador,
+        (sala, token) => sala.ContestarNoStop(token, requisicao.Rodada, requisicao.JogadorId, requisicao.Categoria)));
+
+app.MapPost("/api/salas/{codigo}/stop/fechar", (
+    string codigo, AcaoNaRodada requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.FecharStop(token, requisicao.Rodada)));
+
 // Batata quente: quem está com a batata falou e passa para o próximo.
 app.MapPost("/api/salas/{codigo}/batata", (
     string codigo, AcaoNaRodada requisicao, HttpRequest http,
@@ -396,6 +424,10 @@ public sealed record ResultadoDaMimica(int Rodada, int? Vencedor);
 public sealed record ApostaNaFodinha(int Rodada, int Vazas);
 /// <param name="Carta">A posição da carta na mão de quem joga.</param>
 public sealed record CartaDaFodinha(int Rodada, int Carta);
+
+public sealed record RespostasDoStop(int Rodada, string[]? Respostas, bool Stop);
+
+public sealed record NaoValeNoStop(int Rodada, Guid JogadorId, int Categoria);
 public sealed record UsarCartaNaManga(int Rodada, CartaNaManga Carta, Guid? Alvo);
 
 public partial class Program;

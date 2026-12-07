@@ -63,6 +63,13 @@ nossa: o dono não disse se é 1 ou a diferença), e cada vida é gole de verdad
 sem álcool). Quem criou a sala dá as cartas; o fim não passa sozinho. Quem sai da sala no meio da mão
 sai da partida e a mão é dada de novo.
 "🎯 Um jogo só" na configuração (2026-12-07): um toque deixa a noite só com aquele jogo.
+Stop (2026-12-07; regras em `Dominio/Stop.cs`, a sala em `Sala.Stop.cs`, cartas `st-` com as
+categorias separadas por " · "): a sala sorteia a letra (sem K, Q, U, W, X, Y, Z, H). O rascunho de
+cada um é guardado sem avisar a turma (a rota só publica no grito); quem preencheu tudo com a letra
+grita Stop e os outros têm 10 s; acabado o tempo, o próprio celular pede a conferência. Sozinha 10,
+repetida 5 (sem acento e sem maiúscula), vazia ou fora da letra 0; mais da metade dos outros no
+"não vale" zera a resposta. Quem criou a sala fecha a conta: menos pontos leva (Punir), mais pontos
+ganha carta na manga; empate geral, ninguém. Entra na mistura (peso 1) e na Noite das brincadeiras.
 
 ## Regras de produto já decididas
 
