@@ -76,7 +76,8 @@ void main() {
       expect(find.byKey(const Key('naipe-copas')), findsOneWidget);
       expect(find.byKey(const Key('tira-essa')), findsNothing);
       expect(find.text('K♣'), findsOneWidget);
-      expect(find.text('4♦'), findsOneWidget);
+      // Os naipes vermelhos são desenhados (como caractere, o navegador troca pelo emoji).
+      expect(find.byKey(const Key('naipe-ouros')), findsOneWidget);
       expect(find.textContaining('A sua está na testa'), findsOneWidget);
       await rolarAte(tester, find.byKey(const Key('aposta-0')));
       await tester.tap(find.byKey(const Key('aposta-0')));

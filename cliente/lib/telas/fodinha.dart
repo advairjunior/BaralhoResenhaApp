@@ -6,8 +6,8 @@ import 'na_mesma_onda.dart' show juntarNomes;
 import 'sala.dart';
 import 'visual.dart';
 
-/// Texto com cartas, como "Vira 7♥". O ♥ é desenhado: como caractere, o navegador troca pelo
-/// emoji ❤️ mesmo com o seletor de texto.
+/// Texto com cartas, como "Vira 7♥". Os naipes vermelhos são desenhados: como caractere,
+/// o navegador troca o ♥ e o ♦ pelos emojis, mesmo com o seletor de texto.
 class TextoComNaipes extends StatelessWidget {
   const TextoComNaipes(this.texto, {super.key, this.estilo, this.corDeCopas});
 
@@ -18,22 +18,33 @@ class TextoComNaipes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilo = DefaultTextStyle.of(context).style.merge(this.estilo);
-    final pedacos = texto.split('♥');
+    final tamanho = estilo.fontSize ?? 14;
+    final cor = corDeCopas ?? estilo.color;
     return Text.rich(
       TextSpan(children: [
-        for (final (indice, pedaco) in pedacos.indexed) ...[
-          if (indice > 0)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Icon(
-                Icons.favorite,
-                key: const Key('naipe-copas'),
-                size: (estilo.fontSize ?? 14) * 0.95,
-                color: corDeCopas ?? estilo.color,
+        for (final pedaco in RegExp('♥|♦|[^♥♦]+').allMatches(texto).map((m) => m.group(0)!))
+          switch (pedaco) {
+            '♥' => WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(Icons.favorite, key: const Key('naipe-copas'), size: tamanho * 0.95, color: cor),
               ),
-            ),
-          TextSpan(text: pedaco),
-        ],
+            '♦' => WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  key: const Key('naipe-ouros'),
+                  padding: EdgeInsets.symmetric(horizontal: tamanho * 0.12),
+                  child: Transform.rotate(
+                    angle: 0.785398,
+                    child: Container(
+                      width: tamanho * 0.5,
+                      height: tamanho * 0.5,
+                      decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(tamanho * 0.05)),
+                    ),
+                  ),
+                ),
+              ),
+            _ => TextSpan(text: pedaco),
+          },
       ]),
       style: estilo,
       textAlign: TextAlign.center,
