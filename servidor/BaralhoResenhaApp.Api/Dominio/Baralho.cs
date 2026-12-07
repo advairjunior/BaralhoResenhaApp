@@ -136,7 +136,7 @@ public sealed partial class Baralho(IReadOnlyList<Carta> cartas, Iscas? iscas = 
             // Stop sozinho não tem com quem repetir resposta.
             .Where(modo => modo != ModoDeJogo.Stop || quantidadeDeJogadores >= 2)
             // A Fodinha é uma partida inteira: só sai quando é o único jogo, e com pelo menos 2.
-            .Where(modo => modo != ModoDeJogo.Fodinha ||
+            .Where(modo => modo is not (ModoDeJogo.Fodinha or ModoDeJogo.Truco) ||
                 configuracao.Modos.Distinct().Count() == 1 && quantidadeDeJogadores >= 2)
             .ToList();
 

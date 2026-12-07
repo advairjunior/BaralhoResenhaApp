@@ -199,7 +199,7 @@ public sealed partial class Sala
     private bool ProntaParaPassar(Rodada rodada)
     {
         // A Fodinha anda pelas mãos da partida; o fim (quem venceu) espera quem criou a sala.
-        if (rodada.Carta.Modo == ModoDeJogo.Fodinha) return false;
+        if (rodada.Carta.Modo is ModoDeJogo.Fodinha or ModoDeJogo.Truco) return false;
         var todosProntos = NaMesa.Any() && NaMesa.All(j => rodada.Prontos.Contains(j.Id));
         if (Fase == FaseDaSala.Revelada)
             return Pendentes(rodada).Count == 0;

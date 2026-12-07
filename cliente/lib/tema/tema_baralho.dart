@@ -38,6 +38,7 @@ abstract final class CoresBaralho {
   static const onda = Color(0xFF34D399);
   static const fodinha = Color(0xFF4ADE80);
   static const stop = Color(0xFFFB923C);
+  static const truco = Color(0xFFE879F9);
 }
 
 abstract final class EspacoBaralho {

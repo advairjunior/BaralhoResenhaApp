@@ -100,7 +100,13 @@ public enum ModoDeJogo
     /// Stop (adedanha): a carta traz as categorias e a sala sorteia a letra. Cada um
     /// preenche no celular; quem termina grita "Stop!". Quem faz menos pontos leva.
     /// </summary>
-    Stop
+    Stop,
+
+    /// <summary>
+    /// Truco paulista, de 2 ou em dupla: manilha da virada, partida até 12. É uma partida
+    /// inteira, então só sai quando é o único jogo escolhido.
+    /// </summary>
+    Truco
 }
 
 /// <summary>

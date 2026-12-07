@@ -26,6 +26,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.naMesmaOnda => 'Na Mesma Onda',
         ModoDeJogo.fodinha => 'Fodinha',
         ModoDeJogo.stop => 'Stop',
+        ModoDeJogo.truco => 'Truco',
         ModoDeJogo.quemEscreveu => 'Quem escreveu?',
       };
 
@@ -52,6 +53,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.naMesmaOnda => '📡',
         ModoDeJogo.fodinha => '♠️',
         ModoDeJogo.stop => '✋',
+        ModoDeJogo.truco => '♣️',
       };
 
   String get explicacao => switch (this) {
@@ -77,6 +79,8 @@ extension VisualDoModo on ModoDeJogo {
             'sem saber de quem é: quem escreveu distribui goles. Precisa de 3 pessoas.',
         ModoDeJogo.duasVerdades => 'A pessoa da vez escreve três frases sobre si, uma delas mentira. A turma vota '
             'em segredo: quem errar leva ponto; se ninguém acertar, ela distribui goles. Precisa de 3 pessoas.',
+        ModoDeJogo.truco => 'Truco paulista, de 2 ou em dupla: manilha da virada, truco, seis, nove e doze, '
+            'partida até 12. Quem perde a mão bebe. É uma partida inteira: só joga sozinho.',
         ModoDeJogo.stop => 'Adedanha no celular: sai uma letra e cada um preenche as categorias. '
             'Quem completar grita Stop e os outros têm 10 segundos. Quem fizer menos pontos leva.',
         ModoDeJogo.fodinha => 'O jogo de cartas de vazas: cada um aposta quantas vai fazer e quem errar perde vida. '
@@ -120,6 +124,7 @@ extension VisualDoModo on ModoDeJogo {
         ModoDeJogo.naMesmaOnda => CoresBaralho.onda,
         ModoDeJogo.fodinha => CoresBaralho.fodinha,
         ModoDeJogo.stop => CoresBaralho.stop,
+        ModoDeJogo.truco => CoresBaralho.truco,
       };
 }
 

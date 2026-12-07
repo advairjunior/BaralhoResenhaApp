@@ -6,10 +6,13 @@ import 'bebida.dart';
 import 'noites_prontas.dart';
 import 'visual.dart';
 
-/// Os jogos que entram na mistura. A Fodinha é uma partida inteira: só joga sozinha.
+/// Partidas inteiras (Fodinha, Truco): só jogam sozinhas.
+const partidasInteiras = {ModoDeJogo.fodinha, ModoDeJogo.truco};
+
+/// Os jogos que entram na mistura.
 final jogosDaMistura = [
   for (final modo in ModoDeJogo.values)
-    if (modo != ModoDeJogo.fodinha) modo,
+    if (!partidasInteiras.contains(modo)) modo,
 ];
 
 /// Nível, modos e Zona Segura. Quem criou a sala mexe; os outros só veem.
@@ -59,8 +62,8 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
   }
 
   void _alternarModo(BuildContext context, ModoDeJogo modo, bool ligado) {
-    // A Fodinha não mistura: ligar outro jogo troca a Fodinha por ele.
-    final modos = {...configuracao.modos}..remove(ModoDeJogo.fodinha);
+    // Partida inteira não mistura: ligar outro jogo troca a partida por ele.
+    final modos = {...configuracao.modos}..removeAll(partidasInteiras);
     ligado ? modos.add(modo) : modos.remove(modo);
     if (modos.isEmpty) {
       avisar(context, 'Deixe pelo menos um modo ligado.');
@@ -188,7 +191,7 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
         const SizedBox(height: EspacoBaralho.base),
         Text('🎯 Um jogo só', style: texto.titleMedium),
         Text(
-          'Toque num jogo para a noite ser só dele. A ♠️ Fodinha é uma partida inteira e só joga assim.',
+          'Toque num jogo para a noite ser só dele. ♠️ Fodinha e ♣️ Truco são partidas inteiras e só jogam assim.',
           style: texto.bodyMedium?.copyWith(color: CoresBaralho.textoApagado),
         ),
         const SizedBox(height: EspacoBaralho.pequeno),
@@ -196,7 +199,7 @@ class ConfiguracaoDoJogoEditor extends StatelessWidget {
           spacing: EspacoBaralho.pequeno,
           runSpacing: EspacoBaralho.pequeno,
           children: [
-            for (final modo in [ModoDeJogo.fodinha, ...jogosDaMistura])
+            for (final modo in [...partidasInteiras, ...jogosDaMistura])
               ChoiceChip(
                 key: Key('so-${modo.name}'),
                 label: Text(paraOJeitoDaSala('${modo.emoji} ${modo.titulo}')),

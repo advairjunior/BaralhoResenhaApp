@@ -87,6 +87,8 @@ _TemaDaCarta _temaDo(ModoDeJogo modo) => switch (modo) {
         const _TemaDaCarta(cor: Color(0xFFB91C1C), papel: Color(0xFFFFF5F5), estampa: _Estampa.alerta),
       ModoDeJogo.quemEscreveu =>
         const _TemaDaCarta(cor: Color(0xFF1E3A8A), papel: Color(0xFFF2F5FF), estampa: _Estampa.simbolo, simbolo: '“'),
+      ModoDeJogo.truco =>
+        const _TemaDaCarta(cor: Color(0xFF86198F), papel: Color(0xFFFDF4FF), estampa: _Estampa.simbolo, simbolo: '♣'),
       ModoDeJogo.stop =>
         const _TemaDaCarta(cor: Color(0xFFC2410C), papel: Color(0xFFFFF7ED), estampa: _Estampa.simbolo, simbolo: '✋'),
       ModoDeJogo.fodinha =>

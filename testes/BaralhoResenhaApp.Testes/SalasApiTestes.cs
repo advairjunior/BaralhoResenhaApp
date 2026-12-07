@@ -152,6 +152,40 @@ public sealed class SalasApiTestes(WebApplicationFactory<Program> fabrica)
     }
 
     [Fact]
+    public async Task NoTrucoQuemEstaNaVezPedeEOOutroTimeResponde()
+    {
+        var ana = await CriarSala("Ana");
+        var bia = await Entrar(ana.Codigo, "Bia");
+        var turma = new[] { ana, bia };
+        var sala = $"/api/salas/{ana.Codigo}";
+        await Enviar(HttpMethod.Put, $"{sala}/configuracao", ana.Token,
+            new { nivel = "Leve", modos = new[] { "Truco" }, zonaSegura = true, passarSozinho = false });
+        await Enviar(HttpMethod.Post, $"{sala}/comecar", ana.Token);
+        var rodada = (await Visao(ana.Codigo, ana.Token)).GetProperty("rodada");
+        var numero = rodada.GetProperty("numero").GetInt32();
+        var truco = rodada.GetProperty("truco");
+        Assert.Equal(3, truco.GetProperty("minhaMao").GetArrayLength());
+        var vez = truco.GetProperty("vez").GetString();
+        var daVez = turma.Single(j => Visao(ana.Codigo, j.Token).Result.GetProperty("euId").GetString() == vez);
+        var outro = turma.Single(j => j != daVez);
+
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await Enviar(HttpMethod.Post, $"{sala}/truco/pedir", outro.Token, new { rodada = numero })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await Enviar(HttpMethod.Post, $"{sala}/truco/pedir", daVez.Token, new { rodada = numero })).StatusCode);
+        Assert.True((await Visao(ana.Codigo, outro.Token)).GetProperty("rodada").GetProperty("truco").GetProperty("possoResponder").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(HttpMethod.Post, $"{sala}/truco/resposta", outro.Token,
+            new { rodada = numero, resposta = "Aceitar" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await Enviar(HttpMethod.Post, $"{sala}/truco/carta", daVez.Token, new { rodada = numero, carta = 0 })).StatusCode);
+
+        var visto = (await Visao(ana.Codigo, outro.Token)).GetProperty("rodada").GetProperty("truco");
+        Assert.Equal(3, visto.GetProperty("valor").GetInt32());
+        Assert.Equal(1, visto.GetProperty("mesa").GetArrayLength());
+        Assert.Equal(3, visto.GetProperty("minhaMao").GetArrayLength());
+    }
+
+    [Fact]
     public async Task NoStopORascunhoFicaGuardadoEOGritoAbreOTempoSemMostrarAsRespostasDosOutros()
     {
         var ana = await CriarSala("Ana");

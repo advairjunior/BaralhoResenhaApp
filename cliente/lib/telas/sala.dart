@@ -33,6 +33,11 @@ abstract interface class AcoesDaSala {
   Future<void> escreverDuasVerdades(List<String> frases, int mentira);
   Future<void> passarABatata();
   Future<void> escreverNoStop(List<String> respostas, {bool gritar = false});
+  Future<void> jogarNoTruco(int carta);
+  Future<void> pedirTruco();
+  Future<void> responderAoTruco(String resposta);
+  Future<void> decidirMaoDeOnze({required bool jogar});
+  Future<void> proximaMaoDoTruco();
   Future<void> conferirStop();
   Future<void> naoValeNoStop(String jogadorId, int categoria);
   Future<void> fecharStop();
@@ -278,6 +283,23 @@ class _TelaDaSalaState extends State<TelaDaSala> implements AcoesDaSala {
   @override
   Future<void> escreverNoStop(List<String> respostas, {bool gritar = false}) =>
       _agir((token) => widget.api.escreverNoStop(_codigo, token, _rodada, respostas, stop: gritar));
+
+  @override
+  Future<void> jogarNoTruco(int carta) => _agir((token) => widget.api.jogarNoTruco(_codigo, token, _rodada, carta));
+
+  @override
+  Future<void> pedirTruco() => _agir((token) => widget.api.pedirTruco(_codigo, token, _rodada));
+
+  @override
+  Future<void> responderAoTruco(String resposta) =>
+      _agir((token) => widget.api.responderAoTruco(_codigo, token, _rodada, resposta));
+
+  @override
+  Future<void> decidirMaoDeOnze({required bool jogar}) =>
+      _agir((token) => widget.api.decidirMaoDeOnze(_codigo, token, _rodada, jogar: jogar));
+
+  @override
+  Future<void> proximaMaoDoTruco() => _agir((token) => widget.api.proximaMaoDoTruco(_codigo, token, _rodada));
 
   @override
   Future<void> conferirStop() => _agir((token) => widget.api.conferirStop(_codigo, token, _rodada));

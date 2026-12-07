@@ -123,6 +123,17 @@ ComoJoga comoJoga(Rodada rodada) {
         'Quem chutou mais longe leva 1 ponto. Quem chegou mais perto distribui goles. '
             'Acertou na mosca? Ganha uma carta na manga.',
       ]),
+    Rodada(modo: ModoDeJogo.truco) => ('truco', ModoDeJogo.truco.titulo, [
+        'Truco paulista. Com 4 ou mais na sala, dupla contra dupla (o parceiro senta alternado); com 2 ou 3, '
+            'um contra um, e na partida seguinte entra quem ficou de fora.',
+        'Cada um recebe 3 cartas e vira-se uma: a manilha é a seguinte. Entre manilhas: paus (zap) > copas > '
+            'espadas > ouros. As outras seguem a ordem 3, 2, A, K, J, Q, 7, 6, 5, 4.',
+        'A mão é a melhor de 3 vazas. Empatou a primeira, leva quem ganhar a segunda; empatou depois, leva quem fez a primeira.',
+        'Na sua vez, peça TRUCO! (vale 3). O outro time aceita, corre (entrega o que valia) ou pede SEIS!, e assim até DOZE!.',
+        'Mão de onze: o time com 11 vê as cartas, a do parceiro também, e decide se joga (vale 3) ou corre (o outro leva 1). '
+            '11 a 11 é mão de ferro: todo mundo joga no escuro.',
+        'A partida vai a 12. Quem perde a mão bebe 1 gole; se a mão valia 3 ou mais, 2.',
+      ]),
     Rodada(modo: ModoDeJogo.stop) => ('stop', ModoDeJogo.stop.titulo, [
         'A carta traz as categorias e o app sorteia a letra. Cada um preenche no próprio celular.',
         'Completou tudo com a letra? Toque em ✋ STOP!: os outros têm 10 segundos para fechar a palavra.',

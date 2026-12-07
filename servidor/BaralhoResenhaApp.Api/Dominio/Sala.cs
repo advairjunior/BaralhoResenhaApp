@@ -223,6 +223,9 @@ public sealed class Rodada
     /// <summary>Duas verdades e uma mentira: qual das três é a mentira. Segredo até a revelação.</summary>
     public int? Mentira { get; set; }
 
+    /// <summary>Truco: a partida inteira, até um time fazer 12.</summary>
+    public Truco? Truco { get; init; }
+
     /// <summary>Stop: a letra, as categorias e as respostas de cada um.</summary>
     public RodadaDoStop? Stop { get; init; }
 
@@ -458,6 +461,7 @@ public sealed partial class Sala
         _jogadores.Remove(jogador);
         Rodada?.Respostas.Remove(jogador.Id);
         TirarDaFodinha(jogador);
+        TirarDoTruco(jogador);
         if (jogador.Anfitriao && _jogadores.Count > 0)
             _jogadores[0].Anfitriao = true;
         RevelarSeTodosResponderam();
@@ -846,6 +850,7 @@ public sealed partial class Sala
             ComABatata = carta.Modo == ModoDeJogo.BatataQuente ? sorteados[0].Id : null,
             EstouraEm = carta.Modo == ModoDeJogo.BatataQuente ? AcenderOPavio() : null,
             Onda = carta.Modo == ModoDeJogo.NaMesmaOnda ? SortearOnda(_sorteio) : null,
+            Truco = carta.Modo == ModoDeJogo.Truco ? NovaPartidaDeTruco(naMesa) : null,
             Stop = carta.Modo == ModoDeJogo.Stop
                 ? new RodadaDoStop(RodadaDoStop.SortearLetra(_sorteio), RodadaDoStop.Categorias(carta.Texto))
                 : null,

@@ -123,6 +123,18 @@ const noitesProntas = [
     ),
   ),
   NoitePronta(
+    chave: 'truco',
+    emoji: '♣️',
+    titulo: 'Noite de Truco',
+    descricao: 'Só Truco: de 2 ou em dupla, manilha da virada e quem perde a mão bebe.',
+    configuracao: ConfiguracaoDoJogo(
+      nivel: NivelDaCarta.resenha,
+      modos: {ModoDeJogo.truco},
+      zonaSegura: true,
+      passarSozinho: false,
+    ),
+  ),
+  NoitePronta(
     chave: 'zoeira',
     emoji: '😂',
     titulo: 'Só zoeira',

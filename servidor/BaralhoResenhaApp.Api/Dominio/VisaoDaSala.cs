@@ -59,7 +59,82 @@ public sealed record RodadaVisivel(
     int? FraseEmJogo,
     int? MeuAlvo,
     FodinhaVisivel? Fodinha,
-    StopVisivel? Stop);
+    StopVisivel? Stop,
+    TrucoVisivel? Truco);
+
+/// <summary>
+/// O que um celular enxerga do Truco: a própria mão (na mão de ferro, nem ela) e, na mão
+/// de onze, a do parceiro. Quem está de fora vê só a mesa.
+/// </summary>
+/// <param name="Times">Os dois times, cada um na ordem da mesa.</param>
+/// <param name="PerderamAMao">Quem perdeu a mão que acabou (e bebe).</param>
+public sealed record TrucoVisivel(
+    FaseDoTruco Fase,
+    int Mao,
+    string Vira,
+    string Manilha,
+    IReadOnlyList<Guid> Ordem,
+    IReadOnlyList<IReadOnlyList<Guid>> Times,
+    IReadOnlyList<int> Pontos,
+    int Valor,
+    PedidoDeTruco? Pedido,
+    Guid Distribuidor,
+    Guid? Vez,
+    IReadOnlyList<string> MinhaMao,
+    int CartasComigo,
+    IReadOnlyList<string> MaoDoParceiro,
+    IReadOnlyList<CartaNaMesa> Mesa,
+    IReadOnlyList<VazaDoTruco> Vazas,
+    int? VenceuAMao,
+    int PontosDaMao,
+    bool Correu,
+    bool MaoDeFerro,
+    int? TimeNaMaoDeOnze,
+    IReadOnlyList<Guid> PerderamAMao,
+    IReadOnlyList<Guid> Vencedores,
+    bool PossoPedir,
+    bool PossoResponder,
+    IReadOnlyDictionary<Guid, IReadOnlyList<string>> Prendas)
+{
+    internal static TrucoVisivel Montar(Truco truco, Rodada rodada, Guid eu)
+    {
+        var joga = truco.Ordem.Contains(eu);
+        var meuTime = joga ? truco.TimeDe(eu) : -1;
+        var minha = truco.Maos.GetValueOrDefault(eu) ?? [];
+        var parceiro = joga && truco.Ordem.Count == 4 ? truco.Time(meuTime).Single(id => id != eu) : (Guid?)null;
+        var noEscuro = truco.MaoDeFerro && truco.Fase == FaseDoTruco.Jogando;
+        return new TrucoVisivel(
+            truco.Fase,
+            truco.Mao,
+            truco.Vira.ToString(),
+            truco.Manilha,
+            truco.Ordem,
+            [truco.Time(0), truco.Time(1)],
+            [.. truco.Pontos],
+            truco.Valor,
+            truco.Pedido,
+            truco.Distribuidor,
+            truco.Vez,
+            noEscuro ? [] : minha.Select(c => c.ToString()).ToList(),
+            minha.Count,
+            truco.Fase == FaseDoTruco.MaoDeOnze && truco.TimeNaMaoDeOnze == meuTime && parceiro is { } p
+                ? truco.Maos[p].Select(c => c.ToString()).ToList()
+                : [],
+            [.. truco.Mesa],
+            [.. truco.Vazas],
+            truco.VenceuAMao,
+            truco.PontosDaMao,
+            truco.Correu,
+            truco.MaoDeFerro,
+            truco.TimeNaMaoDeOnze,
+            truco.PerderamAMao,
+            truco.Vencedores,
+            truco.Fase == FaseDoTruco.Jogando && !truco.ValorTravado && truco.Pedido is null && truco.Vez == eu &&
+                truco.UltimoAPedir != meuTime && truco.Valor < Truco.PontosParaGanhar,
+            joga && truco.Pedido is { } pedido && pedido.Time != meuTime,
+            rodada.PrendasDaMao.ToDictionary(p => p.Key, p => (IReadOnlyList<string>)[.. p.Value]));
+    }
+}
 
 /// <summary>
 /// O que um celular enxerga do Stop: enquanto escrevem, só as próprias respostas e quem
@@ -263,7 +338,8 @@ public sealed record VisaoDaSala(
                             stop.Participantes,
                             // As respostas dos outros só aparecem depois do tempo.
                             stop.Fase == FaseDoStop.Conferindo ? RespostasNoStop.Montar(stop) : [])
-                        : null),
+                        : null,
+                    rodada.Truco is { } truco ? TrucoVisivel.Montar(truco, rodada, eu.Id) : null),
             sala.Regra is { } regra ? regra with { PodemVacilar = sala.QuemPodeVacilar(regra) } : null,
             sala.Momentos.Select(m => new MomentoVisivel(
                 m.Id, m.JogadorId, m.NomeDoJogador, m.Rodada, m.Texto, Endereco(m.Foto))).ToList(),

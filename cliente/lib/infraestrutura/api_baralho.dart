@@ -112,6 +112,23 @@ class ApiBaralho {
   Future<VisaoDaSala> proximaMaoDaFodinha(String codigo, String token, int rodada) =>
       _visao('POST', '/api/salas/${_codigo(codigo)}/fodinha/proxima-mao', token, corpo: {'rodada': rodada});
 
+  /// Truco: [carta] é a posição da carta na mão.
+  Future<VisaoDaSala> jogarNoTruco(String codigo, String token, int rodada, int carta) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/truco/carta', token, corpo: {'rodada': rodada, 'carta': carta});
+
+  Future<VisaoDaSala> pedirTruco(String codigo, String token, int rodada) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/truco/pedir', token, corpo: {'rodada': rodada});
+
+  /// [resposta]: Aceitar, Correr ou Aumentar.
+  Future<VisaoDaSala> responderAoTruco(String codigo, String token, int rodada, String resposta) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/truco/resposta', token, corpo: {'rodada': rodada, 'resposta': resposta});
+
+  Future<VisaoDaSala> decidirMaoDeOnze(String codigo, String token, int rodada, {required bool jogar}) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/truco/mao-de-onze', token, corpo: {'rodada': rodada, 'jogar': jogar});
+
+  Future<VisaoDaSala> proximaMaoDoTruco(String codigo, String token, int rodada) =>
+      _visao('POST', '/api/salas/${_codigo(codigo)}/truco/proxima-mao', token, corpo: {'rodada': rodada});
+
   /// Stop: com [stop] falso é só o rascunho; verdadeiro, grita Stop.
   Future<VisaoDaSala> escreverNoStop(String codigo, String token, int rodada, List<String> respostas, {bool stop = false}) =>
       _visao('POST', '/api/salas/${_codigo(codigo)}/stop/respostas', token,

@@ -20,7 +20,7 @@ async function api(metodo, rota, token, corpo, bytes) {
 }
 await espera(2500);
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda', 'fodinha', 'stop'];
+const DICAS = ['euNunca', 'jokenpo', 'duelo', 'elogio', 'votacao', 'apontar', 'bebaSe', 'regra', 'tribunal', 'elogios', 'correio', 'mimica', 'jurados', 'musica', 'impostor', 'termineAFrase', 'duasVerdades', 'chutaAi', 'batataQuente', 'issoOuAquilo', 'quemSouEu', 'palavraProibida', 'quemEscreveu', 'naMesmaOnda', 'fodinha', 'stop', 'truco'];
 
 const pagina = async () => {
   const p = await b.newPage();
@@ -249,6 +249,23 @@ await rolar(p, 1250);
 await foto(p, 'stop-conferencia');
 await p.close();
 
+// Truco: dupla contra dupla, na vez de alguém (com o botão de truco) e o outro time respondendo.
+s = await novaSala();
+v = await comecar(s, { nivel: 'Resenha', modos: ['Truco'], passarSozinho: false });
+const daVezNoTruco = async () => s.nomes[(await api('GET', s.sala, s.turma.Advair)).rodada.truco.vez];
+await api('POST', `${s.sala}/truco/carta`, s.turma[await daVezNoTruco()], { rodada: v.rodada.numero, carta: 0 });
+const pedeTruco = await daVezNoTruco();
+p = await abrir(s, pedeTruco);
+await rolar(p, 420);
+await foto(p, 'truco');
+await p.close();
+await api('POST', `${s.sala}/truco/pedir`, s.turma[pedeTruco], { rodada: v.rodada.numero });
+const tv = (await api('GET', s.sala, s.turma.Advair)).rodada.truco;
+p = await abrir(s, s.nomes[tv.times[1 - tv.pedido.time][0]]);
+await rolar(p, 420);
+await foto(p, 'truco-pedido');
+await p.close();
+
 // Fodinha: a mão de 1 carta (na testa) e uma mão de 2 cartas, na vez de alguém jogar.
 s = await novaSala();
 v = await comecar(s, { nivel: 'Resenha', modos: ['Fodinha'], passarSozinho: false });
@@ -432,7 +449,7 @@ v = await comecar(s, { nivel: 'Resenha', modos: ['EuNunca'], passarSozinho: fals
 p = await abrir(s, 'Advair');
 const MODOS = ['EuNunca', 'MaisProvavel', 'BebaSe', 'Tribunal', 'Elogios', 'Correio', 'ImagemEAcao', 'Jurados', 'Musica',
   'Impostor', 'TermineAFrase', 'DuasVerdades', 'ChutaAi', 'BatataQuente', 'IssoOuAquilo', 'QuemSouEu', 'PalavraProibida',
-  'QuemEscreveu', 'NaMesmaOnda', 'Fodinha', 'Stop', 'RegraRelampago'];
+  'QuemEscreveu', 'NaMesmaOnda', 'Fodinha', 'Truco', 'Stop', 'RegraRelampago'];
 const enxerga = (r, eu) => (!['Correio', 'QuemSouEu'].includes(r.modo) || r.alvo !== eu) &&
   (r.times.length === 0 || r.times.some((t) => t.mimico === eu)) && !r.souImpostor && r.duelistas.length === 0 && !r.goles;
 for (const modo of MODOS) {

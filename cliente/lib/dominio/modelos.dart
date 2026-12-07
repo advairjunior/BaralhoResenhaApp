@@ -1,4 +1,4 @@
-enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda, fodinha, stop }
+enum ModoDeJogo { euNunca, maisProvavel, bebaSe, regraRelampago, tribunal, elogios, correio, imagemEAcao, jurados, musica, impostor, termineAFrase, duasVerdades, chutaAi, batataQuente, issoOuAquilo, quemSouEu, palavraProibida, quemEscreveu, naMesmaOnda, fodinha, stop, truco }
 
 enum NivelDaCarta { leve, resenha, picante, original }
 
@@ -405,6 +405,135 @@ class FraseRevelada {
   final String? autor;
 }
 
+enum FaseDoTruco { maoDeOnze, jogando, fimDaMao, fim }
+
+class PedidoDeTruco {
+  const PedidoDeTruco(this.time, this.por, this.valor);
+
+  factory PedidoDeTruco.deJson(Map<String, dynamic> json) =>
+      PedidoDeTruco(json['time'] as int, json['por'] as String, json['valor'] as int);
+
+  final int time;
+  final String por;
+
+  /// O que a mão passa a valer se o outro time aceitar.
+  final int valor;
+}
+
+class VazaDoTruco {
+  const VazaDoTruco(this.cartas, this.time);
+
+  factory VazaDoTruco.deJson(Map<String, dynamic> json) => VazaDoTruco(
+        [for (final c in json['cartas'] as List) CartaNaMesa.deJson(c as Map<String, dynamic>)],
+        json['time'] as int?,
+      );
+
+  final List<CartaNaMesa> cartas;
+
+  /// Nulo quando empatou.
+  final int? time;
+}
+
+/// 🃏 Truco: o que este celular enxerga da partida.
+class Truco {
+  const Truco({
+    required this.fase,
+    required this.mao,
+    required this.vira,
+    required this.manilha,
+    required this.ordem,
+    required this.times,
+    required this.pontos,
+    required this.valor,
+    required this.pedido,
+    required this.distribuidor,
+    required this.vez,
+    required this.minhaMao,
+    required this.cartasComigo,
+    required this.maoDoParceiro,
+    required this.mesa,
+    required this.vazas,
+    required this.venceuAMao,
+    required this.pontosDaMao,
+    required this.correu,
+    required this.maoDeFerro,
+    required this.timeNaMaoDeOnze,
+    required this.perderamAMao,
+    required this.vencedores,
+    required this.possoPedir,
+    required this.possoResponder,
+    required this.prendas,
+  });
+
+  factory Truco.deJson(Map<String, dynamic> json) => Truco(
+        fase: _enum(FaseDoTruco.values, json['fase']),
+        mao: json['mao'] as int,
+        vira: json['vira'] as String,
+        manilha: json['manilha'] as String,
+        ordem: List<String>.from(json['ordem'] as List),
+        times: [for (final time in json['times'] as List) List<String>.from(time as List)],
+        pontos: List<int>.from(json['pontos'] as List),
+        valor: json['valor'] as int,
+        pedido: json['pedido'] == null ? null : PedidoDeTruco.deJson(json['pedido'] as Map<String, dynamic>),
+        distribuidor: json['distribuidor'] as String,
+        vez: json['vez'] as String?,
+        minhaMao: List<String>.from((json['minhaMao'] as List?) ?? const []),
+        cartasComigo: json['cartasComigo'] as int? ?? 0,
+        maoDoParceiro: List<String>.from((json['maoDoParceiro'] as List?) ?? const []),
+        mesa: [for (final c in (json['mesa'] as List?) ?? const []) CartaNaMesa.deJson(c as Map<String, dynamic>)],
+        vazas: [for (final v in (json['vazas'] as List?) ?? const []) VazaDoTruco.deJson(v as Map<String, dynamic>)],
+        venceuAMao: json['venceuAMao'] as int?,
+        pontosDaMao: json['pontosDaMao'] as int? ?? 0,
+        correu: json['correu'] as bool? ?? false,
+        maoDeFerro: json['maoDeFerro'] as bool? ?? false,
+        timeNaMaoDeOnze: json['timeNaMaoDeOnze'] as int?,
+        perderamAMao: List<String>.from((json['perderamAMao'] as List?) ?? const []),
+        vencedores: List<String>.from((json['vencedores'] as List?) ?? const []),
+        possoPedir: json['possoPedir'] as bool? ?? false,
+        possoResponder: json['possoResponder'] as bool? ?? false,
+        prendas: {
+          for (final MapEntry(:key, :value) in ((json['prendas'] as Map?) ?? const {}).entries)
+            key as String: List<String>.from(value as List),
+        },
+      );
+
+  final FaseDoTruco fase;
+  final int mao;
+  final String vira;
+  final String manilha;
+  final List<String> ordem;
+  final List<List<String>> times;
+  final List<int> pontos;
+  final int valor;
+  final PedidoDeTruco? pedido;
+  final String distribuidor;
+  final String? vez;
+  final List<String> minhaMao;
+  final int cartasComigo;
+
+  /// Mão de onze em dupla: a mão do parceiro, para decidir junto.
+  final List<String> maoDoParceiro;
+  final List<CartaNaMesa> mesa;
+  final List<VazaDoTruco> vazas;
+  final int? venceuAMao;
+  final int pontosDaMao;
+  final bool correu;
+  final bool maoDeFerro;
+  final int? timeNaMaoDeOnze;
+  final List<String> perderamAMao;
+  final List<String> vencedores;
+  final bool possoPedir;
+  final bool possoResponder;
+  final Map<String, List<String>> prendas;
+
+  int? timeDe(String id) {
+    for (final (indice, time) in times.indexed) {
+      if (time.contains(id)) return indice;
+    }
+    return null;
+  }
+}
+
 enum FaseDoStop { escrevendo, conferindo }
 
 class RespostaDoStop {
@@ -669,6 +798,7 @@ class Rodada {
     this.meuAlvo,
     this.fodinha,
     this.stop,
+    this.truco,
   });
 
   factory Rodada.deJson(Map<String, dynamic> json) => Rodada(
@@ -738,6 +868,7 @@ class Rodada {
         meuAlvo: json['meuAlvo'] as int?,
         fodinha: json['fodinha'] == null ? null : Fodinha.deJson(json['fodinha'] as Map<String, dynamic>),
         stop: json['stop'] == null ? null : Stop.deJson(json['stop'] as Map<String, dynamic>),
+        truco: json['truco'] == null ? null : Truco.deJson(json['truco'] as Map<String, dynamic>),
       );
 
   final int numero;
@@ -872,6 +1003,9 @@ class Rodada {
 
   /// Stop: a letra, as categorias e as respostas que este celular pode ver.
   final Stop? stop;
+
+  /// Truco: a partida, do jeito que este celular enxerga.
+  final Truco? truco;
 }
 
 class Momento {

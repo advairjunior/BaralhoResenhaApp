@@ -70,6 +70,17 @@ grita Stop e os outros têm 10 s; acabado o tempo, o próprio celular pede a con
 repetida 5 (sem acento e sem maiúscula), vazia ou fora da letra 0; mais da metade dos outros no
 "não vale" zera a resposta. Quem criou a sala fecha a conta: menos pontos leva (Punir), mais pontos
 ganha carta na manga; empate geral, ninguém. Entra na mistura (peso 1) e na Noite das brincadeiras.
+Truco (2026-12-07; regras em `Dominio/Truco.cs`, a sala em `Sala.Truco.cs`, uma carta `tc-001`):
+paulista, com manilha da virada (entre manilhas, paus > copas > espadas > ouros). Como a Fodinha,
+só sai sozinho (fora do padrão, da mistura e do "Ligar todos"; noite pronta "Noite de Truco"). Com 4
+ou mais online, dupla contra dupla (lugares sorteados, times alternados); com 2 ou 3, um contra um;
+quem jogou menos partidas entra primeiro. Melhor de 3 vazas (empatou a 1ª, leva quem ganhar a 2ª;
+empatou depois, leva quem fez a 1ª; empatou tudo, ninguém); truco 3, seis, nove, doze, pedido só na
+própria vez e o mesmo time não aumenta duas vezes seguidas; correr entrega o valor de antes. Mão de
+onze: o time com 11 decide (vale 3) ou corre (o outro leva 1), sem truco, e em dupla vê a mão do
+parceiro; 11 a 11 é mão de ferro, no escuro. Partida a 12. Quem perde a mão bebe 1 gole (2 se valia
+3 ou mais), direto em Pontos/Goles; na sala sem álcool, só ponto por mão e 1 prenda para quem perde a
+partida. Quem sai da sala no meio encerra a partida (vence o outro time).
 
 ## Regras de produto já decididas
 

@@ -186,6 +186,34 @@ app.MapPost("/api/salas/{codigo}/fodinha/proxima-mao", (
     SalasEmMemoria salas, NotificadorTempoReal notificador) =>
     Agir(codigo, http, salas, notificador, (sala, token) => sala.SeguirNaFodinha(token, requisicao.Rodada)));
 
+// Truco: cada um joga e pede truco na sua vez; o outro time responde; quem criou a sala dá as cartas.
+app.MapPost("/api/salas/{codigo}/truco/carta", (
+    string codigo, CartaDaFodinha requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.JogarNoTruco(token, requisicao.Rodada, requisicao.Carta)));
+
+app.MapPost("/api/salas/{codigo}/truco/pedir", (
+    string codigo, AcaoNaRodada requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.PedirTruco(token, requisicao.Rodada)));
+
+app.MapPost("/api/salas/{codigo}/truco/resposta", (
+    string codigo, RespostaDoTruco requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador,
+        (sala, token) => sala.ResponderAoTruco(token, requisicao.Rodada, requisicao.Resposta)));
+
+app.MapPost("/api/salas/{codigo}/truco/mao-de-onze", (
+    string codigo, DecisaoDaMaoDeOnze requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador,
+        (sala, token) => sala.DecidirMaoDeOnze(token, requisicao.Rodada, requisicao.Jogar)));
+
+app.MapPost("/api/salas/{codigo}/truco/proxima-mao", (
+    string codigo, AcaoNaRodada requisicao, HttpRequest http,
+    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
+    Agir(codigo, http, salas, notificador, (sala, token) => sala.SeguirNoTruco(token, requisicao.Rodada)));
+
 // Stop: o rascunho é guardado sem avisar a turma; o grito avisa todo mundo.
 app.MapPost("/api/salas/{codigo}/stop/respostas", (
     string codigo, RespostasDoStop requisicao, HttpRequest http,
@@ -428,6 +456,10 @@ public sealed record CartaDaFodinha(int Rodada, int Carta);
 public sealed record RespostasDoStop(int Rodada, string[]? Respostas, bool Stop);
 
 public sealed record NaoValeNoStop(int Rodada, Guid JogadorId, int Categoria);
+
+public sealed record RespostaDoTruco(int Rodada, RespostaAoTruco Resposta);
+
+public sealed record DecisaoDaMaoDeOnze(int Rodada, bool Jogar);
 public sealed record UsarCartaNaManga(int Rodada, CartaNaManga Carta, Guid? Alvo);
 
 public partial class Program;

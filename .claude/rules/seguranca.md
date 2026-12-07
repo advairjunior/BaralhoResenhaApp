@@ -28,6 +28,9 @@
 - Imagem e Ação: a palavra só é enviada ao celular de quem faz a mímica.
 - Fodinha: a mão de cada um só vai para o próprio celular; na mão de 1 carta (na testa), vai a
   carta dos outros e nunca a sua. O alvo do Na Mesma Onda só vai para quem dá a pista.
+- Truco: a mão de cada um só vai para o próprio celular; na mão de onze, o parceiro do time com 11
+  vê a do outro; na mão de ferro, ninguém recebe a própria. Stop: as respostas dos outros só
+  aparecem depois do tempo.
 
 ## Operações Git
 
