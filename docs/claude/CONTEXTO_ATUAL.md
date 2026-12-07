@@ -66,7 +66,16 @@ no autor, até ele; errou, ponto; ninguém acertou, o autor escapa com carta na 
   faça sotaque, voz ou pose. Duelo é história, argumento ou memória; regra-relâmpago é armadilha de
   fala ("proibido falar né"), não personagem. Palco só nos jogos que a turma liga para isso (mímica,
   Palavra proibida, Roda de Música). O teste `CartasSemPalcoTestes` cobra, também nas missões de
-  fazer rir (`iscas.json`). As prendas e os micos da sala sem álcool ainda têm palco: ver com o dono.
+  fazer rir (`iscas.json`) e nas prendas e micos da sala sem álcool (`prendas.json`): prenda é contar,
+  mostrar o celular ou fazer um favor para a turma.
+- **Beba se na sala sem álcool** (2026-12-07): vira "Leva ponto se" (título, texto e voz), a dose
+  vira "paga N prendas" e o caneco do medalhão vira o ingresso 🎟️ (`assets/cartas/prenda.png`,
+  Fluent Emoji). A troca do texto é do servidor (`Baralho.SemBebida`); a do título, do app
+  (`semAlcoolNoTexto`). Sobra de fora só a carta que ainda fala de bebida.
+- **Cartas tiradas** (2026-12-07): o 👎 Tira essa anota a carta (id e texto-modelo, sem nomes) na
+  issue "👎 Cartas tiradas pela turma" do GitHub (`RegistroDeCartasTiradas`), porque o servidor
+  esquece tudo a cada deploy. Só anota com `TIRADAS_GITHUB_TOKEN` no Render. A cada ajuste pedido
+  pelo dono, a lista é revisada (ver CLAUDE.md). Lista revisada até: nenhum comentário ainda.
 - **Dose de verdade:** carta com `goles` ("bebe 2") é gole direto, fora do cofrinho (`Punir`/`Perdoar`).
 - **Cronômetro sincronizado:** o servidor guarda o fim; cada celular conta a partir do que falta.
 - **Cartas na manga:** cada carta da mesa anota uma conta por pessoa (`ContaDaCarta`: pontos e goles); Escudo, Passa a bola, Devolve, Batata quente e Dobra mexem nessa conta. Mão secreta, até 3.

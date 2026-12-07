@@ -8,12 +8,13 @@ public sealed partial class Sala
     /// <summary>Quem tirou a carta anterior; aparece só na carta seguinte.</summary>
     public string? CartaTiradaPor { get; private set; }
 
-    public void Tirar(string token, int numeroDaRodada)
+    /// <returns>A carta que saiu, ou nulo se a rodada já tinha passado.</returns>
+    public Carta? Tirar(string token, int numeroDaRodada)
     {
         lock (_trinco)
         {
             var jogador = ExigirAnfitriao(token, SoQuemCriouPuxaCarta);
-            if (Fase is FaseDaSala.Lobby or FaseDaSala.Fim || !RodadaEmAndamento(numeroDaRodada)) return;
+            if (Fase is FaseDaSala.Lobby or FaseDaSala.Fim || !RodadaEmAndamento(numeroDaRodada)) return null;
             var carta = Rodada!.Carta;
             _tiradas.Add(carta.Id);
             jogador.Estatisticas.Tiradas++;
@@ -24,6 +25,7 @@ public sealed partial class Sala
             Distribuir();
             CartaTiradaPor = jogador.Nome;
             Tocar();
+            return carta;
         }
     }
 }

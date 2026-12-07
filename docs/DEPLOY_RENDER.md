@@ -24,6 +24,21 @@ flutter test
 
 Não há banco nem disco: nada a configurar além disso.
 
+## Lista das cartas tiradas (👎 Tira essa)
+
+Quando quem comanda tira uma carta, o servidor anota o id e o texto-modelo dela (sem nome de
+ninguém) como comentário na issue **👎 Cartas tiradas pela turma** do repositório, criada na
+primeira vez. Na próxima revisão do baralho, essas cartas saem ou são reescritas. Para ligar:
+
+1. No GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token**. Em *Repository access*, só o `BaralhoResenhaApp`; em *Permissions*,
+   **Issues: Read and write** e mais nada. Validade: a mais longa que aceitar (anote para renovar).
+2. No Render, no serviço `baralho-resenha`: **Environment → Add Environment Variable**,
+   chave `TIRADAS_GITHUB_TOKEN`, valor = o token. Salve (o Render reinicia o serviço).
+
+Sem o token, nada é anotado e o jogo funciona igual. O repositório vem de
+`TIRADAS_GITHUB_REPOSITORIO` (`appsettings.json`). O token nunca entra no repositório.
+
 ## Plano free: o que esperar
 
 - O serviço dorme depois de um tempo sem acesso; o primeiro acesso da noite demora uns

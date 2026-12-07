@@ -11,6 +11,11 @@ Deploy automático via `main` → Render (Docker). Mesmas convenções do TocaEs
 - **Push:** somente após autorização explícita; apresentar commits e resultados de testes antes.
 - **Credenciais:** nenhuma chave, senha ou `.env` entra no repositório. O login do GitHub vem do `gh`.
 - **`.vs/`, `bin/`, `obj/`:** nunca incluir em commits.
+- **Cartas tiradas pela turma:** sempre que o dono pedir qualquer ajuste, antes de terminar, leia a
+  issue "👎 Cartas tiradas pela turma" (`curl -s "https://api.github.com/repos/advairjunior/BaralhoResenhaApp/issues?state=open"`
+  e depois os comentários dela; o repositório é público). Cada comentário é uma carta que a turma
+  tirou: corte ou reescreva as que ainda estão no baralho, conte ao dono quais foram e anote em
+  `docs/claude/CONTEXTO_ATUAL.md` até que comentário a lista foi revisada.
 - **Guia "Como jogar":** toda funcionalidade nova que a turma vê atualiza o guia `/como-jogar` e o "ⓘ Como joga" do app, na medida da importância (`docs/GUIA_COMO_JOGAR.md`).
 
 ## Regras detalhadas

@@ -16,6 +16,12 @@ builder.Services.AddHostedService(servicos => new MantemAcordado(
     builder.Configuration["RENDER_EXTERNAL_URL"],
     TimeProvider.System,
     servicos.GetRequiredService<ILogger<MantemAcordado>>()));
+// 👎 Tira essa: a carta tirada fica anotada numa issue do GitHub para a próxima revisão do baralho.
+// A chave fica só no Render (TIRADAS_GITHUB_TOKEN); sem ela, ninguém anota nada.
+builder.Services.AddSingleton(servicos => RegistroDeCartasTiradas.Criar(
+    builder.Configuration["TIRADAS_GITHUB_TOKEN"],
+    builder.Configuration["TIRADAS_GITHUB_REPOSITORIO"],
+    servicos.GetRequiredService<ILoggerFactory>()));
 // Batata quente: o pavio é do servidor, que confere a cada segundo e avisa quando estoura.
 builder.Services.AddHostedService(servicos => new PavioDaBatata(
     servicos.GetRequiredService<SalasEmMemoria>(),
@@ -227,8 +233,12 @@ app.MapPost("/api/salas/{codigo}/passar-sozinho", (
 
 app.MapPost("/api/salas/{codigo}/tirar", (
     string codigo, AcaoNaRodada requisicao, HttpRequest http,
-    SalasEmMemoria salas, NotificadorTempoReal notificador) =>
-    Agir(codigo, http, salas, notificador, (sala, token) => sala.Tirar(token, requisicao.Rodada)));
+    SalasEmMemoria salas, NotificadorTempoReal notificador, IRegistroDeCartasTiradas tiradas) =>
+    Agir(codigo, http, salas, notificador, (sala, token) =>
+    {
+        // Anota sem segurar a resposta: a próxima carta não espera o GitHub.
+        if (sala.Tirar(token, requisicao.Rodada) is { } carta) _ = tiradas.Anotar(carta);
+    }));
 
 app.MapPost("/api/salas/{codigo}/reacao", (
     string codigo, ReagirNaCarta requisicao, HttpRequest http,

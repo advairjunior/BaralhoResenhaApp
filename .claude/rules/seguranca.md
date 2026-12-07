@@ -14,6 +14,9 @@
   Nada disso vai para disco, banco ou log.
 - O mural não é guardado no servidor: cada um salva as fotos no próprio celular no fim do jogo.
 - Foto só é servida para quem tem o código da sala, por id aleatório.
+- A única coisa que sai do servidor é a carta tirada no 👎 (id e texto-modelo, com `{jogador}`,
+  nunca o nome de ninguém), anotada numa issue do GitHub. A chave (`TIRADAS_GITHUB_TOKEN`) fica
+  só no painel do Render e só escreve issues deste repositório.
 
 ## Regras do jogo que protegem a turma
 

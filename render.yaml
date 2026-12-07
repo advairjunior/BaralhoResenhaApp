@@ -8,3 +8,7 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      # Chave do GitHub para anotar as cartas do 👎 Tira essa (docs/DEPLOY_RENDER.md).
+      # Fica só no painel do Render, nunca no repositório.
+      - key: TIRADAS_GITHUB_TOKEN
+        sync: false
